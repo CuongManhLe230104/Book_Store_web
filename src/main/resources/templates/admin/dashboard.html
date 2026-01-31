@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - BookStore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --sidebar-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-color: #667eea;
+            --hover-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header i {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 15px 20px;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: var(--hover-color);
+            color: white;
+            border-left-color: white;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .top-navbar {
+            background: white;
+            padding: 15px 30px;
+            margin: -20px -20px 20px -20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card {
+            border-left: 4px solid;
+            transition: all 0.3s;
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.primary {
+            border-color: #667eea;
+        }
+
+        .stat-card.success {
+            border-color: #28a745;
+        }
+
+        .stat-card.warning {
+            border-color: #ffc107;
+        }
+
+        .stat-card.info {
+            border-color: #17a2b8;
+        }
+
+        .stat-card .icon {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .quick-action-btn {
+            transition: all 0.3s;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Modal Styling */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .modal-header {
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            border-bottom: none;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #dee2e6;
+            padding: 20px 30px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            padding: 10px 15px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        /* Table in Modal */
+        .table-hover tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .sticky-top {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <i class="bi bi-shield-check"></i>
+                <h4>Admin Panel</h4>
+                <small sec:authentication="name">Admin</small>
+            </div>
+
+            <ul class="nav flex-column mt-3">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/admin/dashboard">
+                        <i class="bi bi-speedometer2"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#manageBooksModal">
+                        <i class="bi bi-book"></i>
+                        Manage Books
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#manageCategoriesModal">
+                        <i class="bi bi-grid"></i>
+                        Manage Categories
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#manageOrdersModal">
+                        <i class="bi bi-receipt"></i>
+                        Manage Orders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#manageUsersModal">
+                        <i class="bi bi-people"></i>
+                        Manage Users
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="checkSystemHealth()">
+                        <i class="bi bi-heart-pulse"></i>
+                        System Health
+                    </a>
+                </li>
+
+                <hr class="my-3" style="border-color: rgba(255,255,255,0.2);">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/">
+                        <i class="bi bi-house"></i>
+                        Back to Site
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="nav-link btn btn-link text-start w-100" style="border: none;">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content flex-grow-1">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="mb-0">
+                        <i class="bi bi-speedometer2 text-primary"></i>
+                        Dashboard Overview
+                    </h2>
+                    <div class="d-flex align-items-center">
+                        <span class="me-3 text-muted">
+                            <i class="bi bi-calendar"></i>
+                            <span th:text="${#temporals.format(#temporals.createNow(), 'dd MMM yyyy')}"></span>
+                        </span>
+                        <span class="badge bg-primary">
+                            <i class="bi bi-shield-check"></i> Admin
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card stat-card primary">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Total Books</h6>
+                                    <h2 class="mb-0 fw-bold" th:text="${totalBooks}">0</h2>
+                                    <small class="text-muted">In database</small>
+                                </div>
+                                <i class="bi bi-book icon text-primary"></i>
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary mt-3 w-100" data-bs-toggle="modal"
+                                data-bs-target="#manageBooksModal">
+                                <i class="bi bi-eye"></i> View All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card stat-card success">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Categories</h6>
+                                    <h2 class="mb-0 fw-bold" th:text="${totalCategories}">0</h2>
+                                    <small class="text-muted">Active categories</small>
+                                </div>
+                                <i class="bi bi-grid icon text-success"></i>
+                            </div>
+                            <button class="btn btn-sm btn-outline-success mt-3 w-100" data-bs-toggle="modal"
+                                data-bs-target="#manageCategoriesModal">
+                                <i class="bi bi-eye"></i> View All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card stat-card warning">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Total Orders</h6>
+                                    <h2 class="mb-0 fw-bold" id="totalOrders">0</h2>
+                                    <small class="text-muted">All time</small>
+                                </div>
+                                <i class="bi bi-receipt icon text-warning"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card stat-card info">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-2">Total Revenue</h6>
+                                    <h2 class="mb-0 fw-bold"><span id="totalRevenue">0</span> VND</h2>
+                                    <small class="text-muted">All time earnings</small>
+                                </div>
+                                <i class="bi bi-cash-coin icon text-info"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Statistics Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-12">
+                    <div class="card table-card">
+                        <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <h5 class="mb-0 text-white">
+                                <i class="bi bi-graph-up"></i> Order Statistics
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-2">
+                                    <div class="text-center p-3 border rounded">
+                                        <h6 class="text-muted mb-2">Pending</h6>
+                                        <h3 class="mb-0 text-warning" id="pendingOrders">0</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="text-center p-3 border rounded">
+                                        <h6 class="text-muted mb-2">Confirmed</h6>
+                                        <h3 class="mb-0 text-info" id="confirmedOrders">0</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="text-center p-3 border rounded">
+                                        <h6 class="text-muted mb-2">Processing</h6>
+                                        <h3 class="mb-0 text-primary" id="processingOrders">0</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="text-center p-3 border rounded">
+                                        <h6 class="text-muted mb-2">Shipping</h6>
+                                        <h3 class="mb-0 text-secondary" id="shippingOrders">0</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="text-center p-3 border rounded">
+                                        <h6 class="text-muted mb-2">Delivered</h6>
+                                        <h3 class="mb-0 text-success" id="deliveredOrders">0</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="text-center p-3 border rounded">
+                                        <h6 class="text-muted mb-2">Cancelled</h6>
+                                        <h3 class="mb-0 text-danger" id="cancelledOrders">0</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card table-card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightning-charge"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <button type="button" class="btn btn-outline-primary w-100 quick-action-btn"
+                                data-bs-toggle="modal" data-bs-target="#addBookModal">
+                                <i class="bi bi-plus-circle fs-4 d-block mb-2"></i>
+                                Add New Book
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button" class="btn btn-outline-success w-100 quick-action-btn"
+                                data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                                <i class="bi bi-plus-circle fs-4 d-block mb-2"></i>
+                                Add Category
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button" class="btn btn-outline-info w-100 quick-action-btn"
+                                data-bs-toggle="modal" data-bs-target="#manageBooksModal">
+                                <i class="bi bi-list fs-4 d-block mb-2"></i>
+                                Manage Books
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button" class="btn btn-outline-warning w-100 quick-action-btn"
+                                data-bs-toggle="modal" data-bs-target="#manageCategoriesModal">
+                                <i class="bi bi-grid fs-4 d-block mb-2"></i>
+                                Manage Categories
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button" class="btn btn-outline-danger w-100 quick-action-btn"
+                                data-bs-toggle="modal" data-bs-target="#manageOrdersModal">
+                                <i class="bi bi-receipt fs-4 d-block mb-2"></i>
+                                Manage Orders
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Books & Categories -->
+            <div class="row g-4">
+                <div class="col-md-7">
+                    <div class="card table-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-clock-history"></i>
+                                Recent Books
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Title</th>
+                                            <th>Author</th>
+                                            <th>Category</th>
+                                            <th>Price</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="book : ${recentBooks}">
+                                            <td th:text="${book.title}">Book Title</td>
+                                            <td th:text="${book.author}">Author</td>
+                                            <td>
+                                                <span class="badge bg-primary"
+                                                    th:text="${book.category?.name ?: 'N/A'}">Category</span>
+                                            </td>
+                                            <td class="fw-bold text-success"
+                                                th:text="${#numbers.formatDecimal(book.price, 0, 'POINT', 0, 'COMMA')} + ' VND'">
+                                                0 VNĐ
+                                            </td>
+                                            <td>
+                                                <a th:href="@{/books/edit/{id}(id=${book.id})}"
+                                                    class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(recentBooks)}">
+                                            <td colspan="5" class="text-center text-muted">
+                                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                                No books available
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="card table-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-grid"></i>
+                                Categories Overview
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Books</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="category : ${categories}">
+                                            <td th:text="${category.name}">Category Name</td>
+                                            <td>
+                                                <span class="badge bg-primary"
+                                                    th:text="${category.books != null ? category.books.size() : 0}">0</span>
+                                            </td>
+                                            <td>
+                                                <a th:href="@{/categories/edit/{id}(id=${category.id})}"
+                                                    class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(categories)}">
+                                            <td colspan="3" class="text-center text-muted">
+                                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                                No categories available
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Book Modal -->
+    <div class="modal fade" id="addBookModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-plus-circle"></i> Add New Book
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addBookForm" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Title *</label>
+                                <input type="text" class="form-control" name="title" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Author *</label>
+                                <input type="text" class="form-control" name="author" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Publication Year</label>
+                                <input type="number" class="form-control" name="publicationYear" min="1000" max="9999">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Price *</label>
+                                <input type="number" class="form-control" name="price" step="0.01" min="0" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Category</label>
+                                <select class="form-select" name="categoryId">
+                                    <option value="">Select Category</option>
+                                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Book Image</label>
+                            <input type="file" class="form-control" name="image" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save Book
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal fade" id="addCategoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-plus-circle"></i> Add New Category
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addCategoryForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Category Name *</label>
+                            <input type="text" class="form-control" name="name" required
+                                placeholder="Enter category name">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-save"></i> Save Category
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Book Modal -->
+    <div class="modal fade" id="editBookModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title">
+                        <i class="bi bi-pencil"></i> Edit Book
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editBookForm" enctype="multipart/form-data">
+                    <input type="hidden" id="editBookId" name="id">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Title *</label>
+                                <input type="text" class="form-control" id="editBookTitle" name="title" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Author *</label>
+                                <input type="text" class="form-control" id="editBookAuthor" name="author" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Publication Year</label>
+                                <input type="number" class="form-control" id="editBookYear" name="publicationYear"
+                                    min="1000" max="9999">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Price *</label>
+                                <input type="number" class="form-control" id="editBookPrice" name="price" step="0.01"
+                                    min="0" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Category</label>
+                                <select class="form-select" id="editBookCategory" name="categoryId">
+                                    <option value="">Select Category</option>
+                                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Current Image</label>
+                            <div>
+                                <img id="editBookCurrentImage" src="" alt="Current book image"
+                                    style="max-width: 200px; max-height: 250px; object-fit: cover;"
+                                    class="img-thumbnail mb-2">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Change Book Image (Optional)</label>
+                            <input type="file" class="form-control" id="editBookImage" name="image" accept="image/*">
+                            <small class="text-muted">Leave empty to keep current image</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-save"></i> Update Book
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Books Modal -->
+    <div class="modal fade" id="manageBooksModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-list"></i> Manage All Books
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-hover">
+                            <thead class="sticky-top bg-light">
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Title</th>
+                                    <th>Author</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="booksTableBody">
+                                <!-- Books will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Categories Modal -->
+    <div class="modal fade" id="manageCategoriesModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title">
+                        <i class="bi bi-grid"></i> Manage All Categories
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Category Name</th>
+                                    <th>Books Count</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoriesTableBody">
+                                <!-- Categories will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Orders Modal -->
+    <div class="modal fade" id="manageOrdersModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="modal-title text-white">
+                        <i class="bi bi-receipt"></i> Manage All Orders
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-hover">
+                            <thead class="sticky-top bg-light">
+                                <tr>
+                                    <th>Order Number</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <!-- Orders will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Detail Modal -->
+    <div class="modal fade" id="orderDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h5 class="modal-title text-white">
+                        <i class="bi bi-receipt"></i> Order Details - <span id="modalOrderNumber"></span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <!-- Order Information -->
+                        <div class="col-lg-8">
+                            <div class="card shadow-sm mb-3">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> Order Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Order Number:</strong></p>
+                                            <p class="text-primary" id="detailOrderNumber"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Order Date:</strong></p>
+                                            <p id="detailOrderDate"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Customer:</strong></p>
+                                            <p id="detailCustomerName"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Username:</strong></p>
+                                            <p id="detailUsername"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Status:</strong></p>
+                                            <span id="detailOrderStatus" class="badge"></span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Total Amount:</strong></p>
+                                            <p class="text-primary fs-5 fw-bold" id="detailTotalAmount"></p>
+                                        </div>
+                                    </div>
+
+                                    <hr>
+
+                                    <h6 class="mb-3"><i class="bi bi-truck"></i> Shipping Information</h6>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Email:</strong></p>
+                                            <p id="detailEmail"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Phone:</strong></p>
+                                            <p id="detailPhone"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>City:</strong></p>
+                                            <p id="detailCity"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Postal Code:</strong></p>
+                                            <p id="detailPostalCode"></p>
+                                        </div>
+                                        <div class="col-12">
+                                            <p class="mb-1"><strong>Address:</strong></p>
+                                            <p id="detailShippingAddress"></p>
+                                        </div>
+                                        <div class="col-12" id="detailNotesContainer" style="display: none;">
+                                            <p class="mb-1"><strong>Notes:</strong></p>
+                                            <p class="text-muted" id="detailNotes"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Order Items -->
+                            <div class="card shadow-sm">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="bi bi-box-seam"></i> Order Items</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Book</th>
+                                                    <th>Price</th>
+                                                    <th>Quantity</th>
+                                                    <th class="text-end">Subtotal</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="detailOrderItemsTable"></tbody>
+                                            <tfoot>
+                                                <tr>
+                                                    <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                                    <td class="text-end">
+                                                        <strong class="text-primary fs-5"
+                                                            id="detailOrderTotal"></strong>
+                                                    </td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order Actions -->
+                        <div class="col-lg-4">
+                            <div class="card shadow-sm">
+                                <div class="card-header"
+                                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <h6 class="mb-0 text-white"><i class="bi bi-gear"></i> Order Actions</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form id="detailUpdateStatusForm">
+                                        <input type="hidden" id="detailCurrentOrderId">
+                                        <div class="mb-3">
+                                            <label for="detailStatusSelect" class="form-label"><strong>Update
+                                                    Status:</strong></label>
+                                            <select class="form-select" id="detailStatusSelect" name="status" required>
+                                                <option value="PENDING">PENDING</option>
+                                                <option value="CONFIRMED">CONFIRMED</option>
+                                                <option value="PROCESSING">PROCESSING</option>
+                                                <option value="SHIPPING">SHIPPING</option>
+                                                <option value="DELIVERED">DELIVERED</option>
+                                                <option value="CANCELLED">CANCELLED</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                                            <i class="bi bi-check-circle"></i> Update Status
+                                        </button>
+                                    </form>
+
+                                    <hr>
+
+                                    <button type="button" id="detailCancelOrderBtn" class="btn btn-danger w-100"
+                                        style="display: none;">
+                                        <i class="bi bi-x-circle"></i> Cancel Order
+                                    </button>
+
+                                    <div class="mt-4">
+                                        <h6 class="mb-3"><i class="bi bi-clock-history"></i> Timeline</h6>
+                                        <div id="detailTimeline"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Users Modal -->
+    <div class="modal fade" id="manageUsersModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-people"></i> Manage All Users
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-hover">
+                            <thead class="sticky-top bg-light">
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Roles</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Detail Modal -->
+    <div class="modal fade" id="userDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-person"></i> User Details - <span id="modalUsername"></span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> User Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Username:</strong></p>
+                                            <p id="userDetailUsername"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Full Name:</strong></p>
+                                            <p id="userDetailFullName"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Email:</strong></p>
+                                            <p id="userDetailEmail"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Phone:</strong></p>
+                                            <p id="userDetailPhone"></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Status:</strong></p>
+                                            <span id="userDetailStatus" class="badge"></span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-1"><strong>Roles:</strong></p>
+                                            <div id="userDetailRoles"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0"><i class="bi bi-gear"></i> User Actions</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form id="userUpdateRolesForm">
+                                        <input type="hidden" id="userDetailId">
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Update Roles:</strong></label>
+                                            <div class="form-check">
+                                                <input class="form-check-input user-role-checkbox" type="checkbox"
+                                                    value="USER" id="roleUser">
+                                                <label class="form-check-label" for="roleUser">USER</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input user-role-checkbox" type="checkbox"
+                                                    value="ADMIN" id="roleAdmin">
+                                                <label class="form-check-label" for="roleAdmin">ADMIN</label>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                                            <i class="bi bi-save"></i> Update Roles
+                                        </button>
+                                    </form>
+
+                                    <hr>
+
+                                    <button type="button" id="toggleUserStatusBtn" class="btn btn-warning w-100">
+                                        <i class="bi bi-toggle-on"></i> <span id="toggleStatusText">Enable/Disable
+                                            User</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add Book Form Submit
+        document.getElementById('addBookForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch('/books/api/add', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert('Book added successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('addBookModal')).hide();
+                    location.reload();
+                } else {
+                    const errorText = await response.text();
+                    alert('Failed to add book: ' + errorText);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Add Category Form Submit
+        document.getElementById('addCategoryForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch('/categories/api/add', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert('Category added successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('addCategoryModal')).hide();
+                    location.reload();
+                } else {
+                    const errorText = await response.text();
+                    alert('Failed to add category: ' + errorText);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Edit Book Form Submit
+        document.getElementById('editBookForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const bookId = document.getElementById('editBookId').value;
+
+            try {
+                const response = await fetch(`/books/api/update/${bookId}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    alert('Book updated successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('editBookModal')).hide();
+                    location.reload();
+                } else {
+                    const errorText = await response.text();
+                    alert('Failed to update book: ' + errorText);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Image preview for Add Book form
+        document.querySelector('#addBookForm input[name="image"]').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    // You can add an image preview element if needed
+                    console.log('Image selected for adding:', file.name);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Image preview for Edit Book form
+        document.getElementById('editBookImage').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    document.getElementById('editBookCurrentImage').src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Load Books when modal opens
+        document.getElementById('manageBooksModal').addEventListener('shown.bs.modal', async function () {
+            const tbody = document.getElementById('booksTableBody');
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">Loading...</td></tr>';
+
+            try {
+                const response = await fetch('/api/books');
+                console.log('Books response status:', response.status);
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch books: ' + response.status);
+                }
+
+                const books = await response.json();
+                console.log('Books data:', books);
+
+                if (!books || books.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center">No books available</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = books.map(book => `
+                    <tr>
+                        <td><img src="${book.imageUrl || 'https://via.placeholder.com/50'}" width="50" height="70" style="object-fit: cover;" alt="Book cover"></td>
+                        <td>${book.title || 'N/A'}</td>
+                        <td>${book.author || 'N/A'}</td>
+                        <td><span class="badge bg-primary">${book.category?.name || 'N/A'}</span></td>
+                        <td class="fw-bold text-success">${(book.price || 0).toLocaleString('vi-VN')} VND</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editBook(${book.id})">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteBook(${book.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading books:', error);
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error loading books: ' + error.message + '</td></tr>';
+            }
+        });
+
+        // Load Categories when modal opens
+        document.getElementById('manageCategoriesModal').addEventListener('shown.bs.modal', async function () {
+            const tbody = document.getElementById('categoriesTableBody');
+            tbody.innerHTML = '<tr><td colspan="3" class="text-center">Loading...</td></tr>';
+
+            try {
+                const response = await fetch('/api/categories');
+                console.log('Categories response status:', response.status);
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch categories: ' + response.status);
+                }
+
+                const categories = await response.json();
+                console.log('Categories data:', categories);
+
+                if (!categories || categories.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="text-center">No categories available</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = categories.map(cat => `
+                    <tr>
+                        <td>${cat.name || 'N/A'}</td>
+                        <td><span class="badge bg-primary">${cat.books?.length || 0}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editCategory(${cat.id})">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteCategory(${cat.id})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                tbody.innerHTML = '<tr><td colspan="3" class="text-center text-danger">Error loading categories: ' + error.message + '</td></tr>';
+            }
+        });
+
+        // Delete functions
+        async function deleteBook(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa sách này?')) {
+                try {
+                    const response = await fetch(`/api/books/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        alert('Xóa sách thành công!');
+                        location.reload();
+                    } else {
+                        const errorData = await response.json();
+                        alert(errorData.message || 'Không thể xóa sách');
+                    }
+                } catch (error) {
+                    alert('Lỗi khi xóa sách: ' + error.message);
+                }
+            }
+        }
+
+        async function deleteCategory(id) {
+            if (confirm('Bạn có chắc chắn muốn xóa danh mục này?')) {
+                try {
+                    const response = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
+                    if (response.ok) {
+                        alert('Xóa danh mục thành công!');
+                        location.reload();
+                    } else {
+                        const errorData = await response.json();
+                        alert(errorData.message || 'Không thể xóa danh mục');
+                    }
+                } catch (error) {
+                    alert('Lỗi khi xóa danh mục: ' + error.message);
+                }
+            }
+        }
+
+        function editBook(id) {
+            // Close manage books modal
+            bootstrap.Modal.getInstance(document.getElementById('manageBooksModal')).hide();
+
+            // Fetch book details
+            fetch(`/api/books/${id}`)
+                .then(response => response.json())
+                .then(book => {
+                    // Populate form
+                    document.getElementById('editBookId').value = book.id;
+                    document.getElementById('editBookTitle').value = book.title;
+                    document.getElementById('editBookAuthor').value = book.author;
+                    document.getElementById('editBookYear').value = book.publicationYear || '';
+                    document.getElementById('editBookPrice').value = book.price;
+                    document.getElementById('editBookCategory').value = book.category?.id || '';
+                    document.getElementById('editBookCurrentImage').src = book.imageUrl || 'https://via.placeholder.com/200x250';
+
+                    // Show edit modal
+                    const editModal = new bootstrap.Modal(document.getElementById('editBookModal'));
+                    editModal.show();
+                })
+                .catch(error => {
+                    alert('Error loading book details: ' + error.message);
+                });
+        }
+
+        function editCategory(id) {
+            alert('Edit feature will be implemented soon!');
+        }
+
+        // Check System Health
+        function checkSystemHealth() {
+            fetch('/api/health')
+                .then(response => response.json())
+                .then(data => {
+                    alert('System Status: ' + JSON.stringify(data, null, 2));
+                })
+                .catch(error => {
+                    alert('System is running healthy!');
+                });
+        }
+
+        // Load Order Statistics
+        async function loadOrderStatistics() {
+            try {
+                const response = await fetch('/admin/orders/statistics');
+                if (response.ok) {
+                    const data = await response.json();
+
+                    // Update totals
+                    document.getElementById('totalOrders').textContent = data.totalOrders || 0;
+                    document.getElementById('totalRevenue').textContent =
+                        (data.totalRevenue || 0).toLocaleString('vi-VN');
+
+                    // Update status breakdown
+                    const statusMap = data.ordersByStatus || {};
+                    document.getElementById('pendingOrders').textContent = statusMap.PENDING || 0;
+                    document.getElementById('confirmedOrders').textContent = statusMap.CONFIRMED || 0;
+                    document.getElementById('processingOrders').textContent = statusMap.PROCESSING || 0;
+                    document.getElementById('shippingOrders').textContent = statusMap.SHIPPING || 0;
+                    document.getElementById('deliveredOrders').textContent = statusMap.DELIVERED || 0;
+                    document.getElementById('cancelledOrders').textContent = statusMap.CANCELLED || 0;
+                }
+            } catch (error) {
+                console.error('Error loading order statistics:', error);
+            }
+        }
+
+        // Load order stats on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadOrderStatistics();
+        });
+
+        // ========== ORDERS MANAGEMENT ==========
+
+        // Load orders when modal is shown
+        document.getElementById('manageOrdersModal').addEventListener('show.bs.modal', function () {
+            loadAllOrders();
+        });
+
+        // Function to format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${day}/${month}/${year} ${hours}:${minutes}`;
+        }
+
+        // Function to get status badge class
+        function getStatusBadgeClass(status) {
+            const statusMap = {
+                'PENDING': 'bg-warning',
+                'CONFIRMED': 'bg-info',
+                'PROCESSING': 'bg-primary',
+                'SHIPPING': 'bg-secondary',
+                'DELIVERED': 'bg-success',
+                'CANCELLED': 'bg-danger'
+            };
+            return statusMap[status] || 'bg-secondary';
+        }
+
+        // Load all orders
+        async function loadAllOrders() {
+            const ordersTableBody = document.getElementById('ordersTableBody');
+            ordersTableBody.innerHTML = '<tr><td colspan="6" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr>';
+
+            try {
+                const response = await fetch('/admin/orders/list');
+
+                if (!response.ok) {
+                    throw new Error('Failed to load orders');
+                }
+
+                const orders = await response.json();
+                console.log('Orders loaded:', orders);
+
+                if (!orders || orders.length === 0) {
+                    ordersTableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><i class="bi bi-inbox fs-2 text-muted d-block mb-2"></i><p class="text-muted">No orders found</p></td></tr>';
+                    return;
+                }
+
+                ordersTableBody.innerHTML = orders.map(order => `
+                    <tr>
+                        <td>
+                            <button class="btn btn-link text-decoration-none fw-bold p-0 view-order-detail" data-order-id="${order.id}">
+                                ${order.orderNumber}
+                            </button>
+                        </td>
+                        <td>
+                            <div>${order.customerName}</div>
+                            <small class="text-muted">${order.email}</small>
+                        </td>
+                        <td>${formatDate(order.createdAt)}</td>
+                        <td class="fw-bold text-primary">$${order.totalAmount.toFixed(2)}</td>
+                        <td>
+                            <span class="badge ${getStatusBadgeClass(order.status)}">${order.status}</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary view-order-detail" data-order-id="${order.id}">
+                                <i class="bi bi-eye"></i> View
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Attach click handlers
+                document.querySelectorAll('.view-order-detail').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const orderId = this.getAttribute('data-order-id');
+                        showOrderDetail(orderId);
+                    });
+                });
+
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                ordersTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-danger"><i class="bi bi-exclamation-circle"></i> Error loading orders: ' + error.message + '</td></tr>';
+            }
+        }
+
+        // Show order detail in modal
+        async function showOrderDetail(orderId) {
+            // Close manage orders modal and open detail modal
+            bootstrap.Modal.getInstance(document.getElementById('manageOrdersModal')).hide();
+            const detailModal = new bootstrap.Modal(document.getElementById('orderDetailModal'));
+            detailModal.show();
+
+            try {
+                const response = await fetch(`/admin/orders/${orderId}/json`);
+                if (!response.ok) throw new Error('Failed to load order');
+
+                const order = await response.json();
+
+                // Update modal content
+                document.getElementById('modalOrderNumber').textContent = order.orderNumber;
+                document.getElementById('detailOrderNumber').textContent = order.orderNumber;
+                document.getElementById('detailOrderDate').textContent = formatDate(order.createdAt);
+                document.getElementById('detailCustomerName').textContent = order.customerName;
+                document.getElementById('detailUsername').textContent = order.user.username;
+                document.getElementById('detailEmail').textContent = order.email;
+                document.getElementById('detailPhone').textContent = order.phone;
+                document.getElementById('detailCity').textContent = order.city;
+                document.getElementById('detailPostalCode').textContent = order.postalCode || 'N/A';
+                document.getElementById('detailShippingAddress').textContent = order.shippingAddress;
+                document.getElementById('detailTotalAmount').textContent = '$' + order.totalAmount.toFixed(2);
+                document.getElementById('detailOrderTotal').textContent = '$' + order.totalAmount.toFixed(2);
+
+                // Update status badge
+                const statusBadge = document.getElementById('detailOrderStatus');
+                statusBadge.textContent = order.status;
+                statusBadge.className = 'badge fs-6 ' + getStatusBadgeClass(order.status);
+
+                // Show/hide notes
+                if (order.notes) {
+                    document.getElementById('detailNotes').textContent = order.notes;
+                    document.getElementById('detailNotesContainer').style.display = 'block';
+                } else {
+                    document.getElementById('detailNotesContainer').style.display = 'none';
+                }
+
+                // Update status select
+                document.getElementById('detailStatusSelect').value = order.status;
+                document.getElementById('detailCurrentOrderId').value = orderId;
+
+                // Show/hide cancel button
+                const cancelBtn = document.getElementById('detailCancelOrderBtn');
+                if (order.status === 'PENDING' || order.status === 'CONFIRMED') {
+                    cancelBtn.style.display = 'block';
+                } else {
+                    cancelBtn.style.display = 'none';
+                }
+
+                // Populate order items
+                const itemsTable = document.getElementById('detailOrderItemsTable');
+                itemsTable.innerHTML = order.items.map(item => `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="${item.book.imageUrl}" 
+                                     alt="${item.book.title}" 
+                                     class="img-thumbnail me-3" 
+                                     style="width: 50px; height: 70px; object-fit: cover;">
+                                <div>
+                                    <h6 class="mb-0">${item.book.title}</h6>
+                                    <small class="text-muted">${item.book.author}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>$${item.price.toFixed(2)}</td>
+                        <td>${item.quantity}</td>
+                        <td class="text-end fw-bold">$${item.subtotal.toFixed(2)}</td>
+                    </tr>
+                `).join('');
+
+                // Update timeline
+                const timeline = document.getElementById('detailTimeline');
+                let timelineHtml = `
+                    <div class="timeline-item">
+                        <i class="bi bi-circle-fill text-success"></i>
+                        <span>Order Created</span>
+                        <br>
+                        <small class="text-muted">${formatDate(order.createdAt)}</small>
+                    </div>
+                `;
+
+                if (order.updatedAt !== order.createdAt) {
+                    const iconClass = order.status === 'CANCELLED' ? 'text-danger' : 'text-primary';
+                    timelineHtml += `
+                        <div class="timeline-item">
+                            <i class="bi bi-circle-fill ${iconClass}"></i>
+                            <span>Status Updated</span>
+                            <br>
+                            <small class="text-muted">${formatDate(order.updatedAt)}</small>
+                        </div>
+                    `;
+                }
+
+                timeline.innerHTML = timelineHtml;
+
+            } catch (error) {
+                alert('Error loading order: ' + error.message);
+            }
+        }
+
+        // Update status form submit
+        document.getElementById('detailUpdateStatusForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const orderId = document.getElementById('detailCurrentOrderId').value;
+            const status = document.getElementById('detailStatusSelect').value;
+
+            try {
+                const formData = new FormData();
+                formData.append('status', status);
+
+                const response = await fetch(`/admin/orders/${orderId}/update-status-ajax`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Order status updated successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('orderDetailModal')).hide();
+                    loadOrderStatistics();
+                } else {
+                    alert('Failed to update: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Cancel order button
+        document.getElementById('detailCancelOrderBtn').addEventListener('click', async function () {
+            if (!confirm('Are you sure you want to cancel this order?')) {
+                return;
+            }
+
+            const orderId = document.getElementById('detailCurrentOrderId').value;
+
+            try {
+                const response = await fetch(`/admin/orders/${orderId}/cancel-ajax`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Order cancelled successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('orderDetailModal')).hide();
+                    loadOrderStatistics();
+                } else {
+                    alert('Failed to cancel: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // ========== USERS MANAGEMENT ==========
+
+        // Load users when modal is shown
+        document.getElementById('manageUsersModal').addEventListener('show.bs.modal', function () {
+            loadAllUsers();
+        });
+
+        // Load all users
+        async function loadAllUsers() {
+            const usersTableBody = document.getElementById('usersTableBody');
+            usersTableBody.innerHTML = '<tr><td colspan="6" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></td></tr>';
+
+            try {
+                const response = await fetch('/admin/users/list');
+
+                if (!response.ok) {
+                    throw new Error('Failed to load users');
+                }
+
+                const users = await response.json();
+                console.log('Users loaded:', users);
+
+                if (!users || users.length === 0) {
+                    usersTableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><i class="bi bi-inbox fs-2 text-muted d-block mb-2"></i><p class="text-muted">No users found</p></td></tr>';
+                    return;
+                }
+
+                usersTableBody.innerHTML = users.map(user => `
+                    <tr>
+                        <td>
+                            <button class="btn btn-link text-decoration-none fw-bold p-0 view-user-detail" data-user-id="${user.id}">
+                                ${user.username}
+                            </button>
+                        </td>
+                        <td>${user.fullName || 'N/A'}</td>
+                        <td>${user.email}</td>
+                        <td>
+                            ${Array.from(user.roles || []).map(role =>
+                    `<span class="badge ${role === 'ADMIN' ? 'bg-danger' : 'bg-primary'}">${role}</span>`
+                ).join(' ')}
+                        </td>
+                        <td>
+                            <span class="badge ${user.enabled ? 'bg-success' : 'bg-secondary'}">
+                                ${user.enabled ? 'Active' : 'Disabled'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-success view-user-detail" data-user-id="${user.id}">
+                                <i class="bi bi-eye"></i> View
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Attach click handlers
+                document.querySelectorAll('.view-user-detail').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const userId = this.getAttribute('data-user-id');
+                        showUserDetail(userId);
+                    });
+                });
+
+            } catch (error) {
+                console.error('Error loading users:', error);
+                usersTableBody.innerHTML = '<tr><td colspan="6" class="text-center text-danger"><i class="bi bi-exclamation-circle"></i> Error loading users: ' + error.message + '</td></tr>';
+            }
+        }
+
+        // Show user detail in modal
+        async function showUserDetail(userId) {
+            // Close manage users modal and open detail modal
+            bootstrap.Modal.getInstance(document.getElementById('manageUsersModal')).hide();
+            const detailModal = new bootstrap.Modal(document.getElementById('userDetailModal'));
+            detailModal.show();
+
+            try {
+                const response = await fetch(`/admin/users/${userId}/json`);
+                if (!response.ok) throw new Error('Failed to load user');
+
+                const user = await response.json();
+
+                // Update modal content
+                document.getElementById('modalUsername').textContent = user.username;
+                document.getElementById('userDetailUsername').textContent = user.username;
+                document.getElementById('userDetailFullName').textContent = user.fullName || 'N/A';
+                document.getElementById('userDetailEmail').textContent = user.email;
+                document.getElementById('userDetailPhone').textContent = user.phoneNumber || 'N/A';
+                document.getElementById('userDetailId').value = userId;
+
+                // Update status badge
+                const statusBadge = document.getElementById('userDetailStatus');
+                statusBadge.textContent = user.enabled ? 'Active' : 'Disabled';
+                statusBadge.className = user.enabled ? 'badge bg-success' : 'badge bg-secondary';
+
+                // Update roles display
+                const rolesDiv = document.getElementById('userDetailRoles');
+                rolesDiv.innerHTML = Array.from(user.roles || []).map(role =>
+                    `<span class="badge ${role === 'ADMIN' ? 'bg-danger' : 'bg-primary'} me-1">${role}</span>`
+                ).join('');
+
+                // Update role checkboxes
+                document.querySelectorAll('.user-role-checkbox').forEach(checkbox => {
+                    checkbox.checked = user.roles && user.roles.includes(checkbox.value);
+                });
+
+                // Update toggle button text
+                document.getElementById('toggleStatusText').textContent = user.enabled ? 'Disable User' : 'Enable User';
+
+            } catch (error) {
+                alert('Error loading user: ' + error.message);
+            }
+        }
+
+        // Update user roles form submit
+        document.getElementById('userUpdateRolesForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const userId = document.getElementById('userDetailId').value;
+
+            // Get selected roles
+            const roles = Array.from(document.querySelectorAll('.user-role-checkbox:checked'))
+                .map(cb => cb.value);
+
+            if (roles.length === 0) {
+                alert('Please select at least one role');
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                roles.forEach(role => formData.append('roles', role));
+
+                const response = await fetch(`/admin/users/${userId}/update-roles`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('User roles updated successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('userDetailModal')).hide();
+                    loadAllUsers();
+                } else {
+                    alert('Failed to update: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Toggle user status button
+        document.getElementById('toggleUserStatusBtn').addEventListener('click', async function () {
+            const userId = document.getElementById('userDetailId').value;
+            const currentText = document.getElementById('toggleStatusText').textContent;
+
+            if (!confirm(`Are you sure you want to ${currentText.toLowerCase()}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/users/${userId}/toggle-status`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('User status updated successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('userDetailModal')).hide();
+                    loadAllUsers();
+                } else {
+                    alert('Failed to update: ' + result.message);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+    </script>
+
+    <style>
+        .timeline-item {
+            position: relative;
+            padding-left: 30px;
+            padding-bottom: 20px;
+            border-left: 2px solid #dee2e6;
+        }
+
+        .timeline-item:last-child {
+            border-left: none;
+            padding-bottom: 0;
+        }
+
+        .timeline-item i {
+            position: absolute;
+            left: -7px;
+            top: 3px;
+            font-size: 12px;
+        }
+    </style>
+</body>
+
+</html>

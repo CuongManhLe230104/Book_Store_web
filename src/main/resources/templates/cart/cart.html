@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - BookStore</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <style>
+        .cart-container {
+            padding: 40px 0;
+            min-height: 60vh;
+        }
+        
+        .cart-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .cart-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+        
+        .cart-item:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .cart-item-image {
+            width: 100px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-btn {
+            width: 35px;
+            height: 35px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .quantity-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 5px;
+        }
+        
+        .cart-summary {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 20px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .summary-total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            border-bottom: none;
+        }
+        
+        .btn-checkout {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn-checkout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 80px 20px;
+        }
+        
+        .empty-cart i {
+            font-size: 5rem;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <div class="container cart-container">
+        <!-- Cart Header -->
+        <div class="cart-header">
+            <h1><i class="bi bi-cart-fill"></i> Shopping Cart</h1>
+            <p class="mb-0">
+                <span th:text="${totalItems}">0</span> items in your cart
+            </p>
+        </div>
+        
+        <!-- Cart Content -->
+        <div class="row" th:if="${!#lists.isEmpty(cartItems)}">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                <div class="cart-item" th:each="item : ${cartItems}">
+                    <div class="row align-items-center">
+                        <!-- Book Image -->
+                        <div class="col-md-2">
+                            <img th:src="${item.book.imageUrl ?: 'https://via.placeholder.com/100x140'}" 
+                                 alt="Book cover"
+                                 class="cart-item-image">
+                        </div>
+                        
+                        <!-- Book Info -->
+                        <div class="col-md-4">
+                            <h5 th:text="${item.book.title}">Book Title</h5>
+                            <p class="text-muted mb-1">
+                                <i class="bi bi-person"></i> 
+                                <span th:text="${item.book.author}">Author</span>
+                            </p>
+                            <p class="text-muted mb-0">
+                                <span class="badge bg-primary" 
+                                      th:text="${item.book.category?.name ?: 'N/A'}">Category</span>
+                            </p>
+                        </div>
+                        
+                        <!-- Price -->
+                        <div class="col-md-2">
+                            <h5 class="text-primary">
+                                <span th:text="${#numbers.formatDecimal(item.price, 0, 0)}">0</span> VND
+                            </h5>
+                        </div>
+                        
+                        <!-- Quantity Controls -->
+                        <div class="col-md-3">
+                            <div class="quantity-control">
+                                <button class="quantity-btn" 
+                                        th:onclick="|updateQuantity(${item.id}, ${item.quantity - 1})|">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <input type="number" 
+                                       class="quantity-input"
+                                       th:value="${item.quantity}"
+                                       min="1"
+                                       readonly>
+                                <button class="quantity-btn" 
+                                        th:onclick="|updateQuantity(${item.id}, ${item.quantity + 1})|">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Remove Button -->
+                        <div class="col-md-1">
+                            <button class="btn btn-outline-danger btn-sm" 
+                                    th:onclick="|removeItem(${item.id})|">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Subtotal -->
+                    <div class="row mt-3">
+                        <div class="col-md-12 text-end">
+                            <strong>Subtotal: </strong>
+                            <span class="text-success fs-5">
+                                $<span th:text="${#numbers.formatDecimal(item.subtotal, 0, 2)}">0.00</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Continue Shopping -->
+                <div class="mt-3">
+                    <a href="/books" class="btn btn-primary">
+                        <i class="bi bi-arrow-left"></i> Continue Shopping
+                    </a>
+                    <button class="btn btn-danger ms-2" onclick="clearCart()">
+                        <i class="bi bi-trash"></i> Clear Cart
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Cart Summary -->
+            <div class="col-lg-4">
+                <div class="cart-summary">
+                    <h4 class="mb-4">Order Summary</h4>
+                    
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span>$<span th:text="${#numbers.formatDecimal(totalPrice, 0, 2)}">0.00</span></span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Shipping:</span>
+                        <span class="text-success">Free</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Tax (10%):</span>
+                        <span>$<span th:text="${#numbers.formatDecimal(totalPrice * 0.1, 0, 2)}">0.00</span></span>
+                    </div>
+                    
+                    <div class="summary-row summary-total">
+                        <span>Total:</span>
+                        <span>$<span th:text="${#numbers.formatDecimal(totalPrice * 1.1, 0, 2)}">0.00</span></span>
+                    </div>
+                    
+                    <a href="/checkout" class="btn-checkout mt-4">
+                        <i class="bi bi-credit-card"></i> Proceed to Checkout
+                    </a>
+                    
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check"></i> Secure Checkout
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Empty Cart -->
+        <div class="empty-cart" th:if="${#lists.isEmpty(cartItems)}">
+            <i class="bi bi-cart-x"></i>
+            <h3>Your cart is empty</h3>
+            <p class="text-muted">Add some books to get started!</p>
+            <a href="/books" class="btn btn-primary btn-lg mt-3">
+                <i class="bi bi-book"></i> Browse Books
+            </a>
+        </div>
+    </div>
+    
+    <th:block th:replace="~{layout::footer}"></th:block>
+    
+    <script>
+        // Update quantity
+        async function updateQuantity(itemId, newQuantity) {
+            if (newQuantity < 1) {
+                if (confirm('Remove this item from cart?')) {
+                    await removeItem(itemId);
+                }
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/cart/update/${itemId}?quantity=${newQuantity}`, {
+                    method: 'PUT'
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Failed to update quantity');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error updating quantity');
+            }
+        }
+        
+        // Remove item
+        async function removeItem(itemId) {
+            try {
+                const response = await fetch(`/api/cart/remove/${itemId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Failed to remove item');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error removing item');
+            }
+        }
+        
+        // Clear cart
+        async function clearCart() {
+            if (!confirm('Are you sure you want to clear your cart?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/cart/clear', {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    alert('Failed to clear cart');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error clearing cart');
+            }
+        }
+    </script>
+</body>
+</html>

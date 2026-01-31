@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" 
+      lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Success - BookStore</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Success Message -->
+                <div class="text-center mb-5">
+                    <div class="mb-4">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                    </div>
+                    <h2 class="text-success mb-3">Order Placed Successfully!</h2>
+                    <p class="lead text-muted">
+                        Thank you for your purchase. Your order has been received and is being processed.
+                    </p>
+                </div>
+                
+                <!-- Order Details Card -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-receipt"></i> Order Details
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Order Number:</strong></p>
+                                <p class="text-primary fs-5" th:text="${order.orderNumber}">ORD20240131...</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Order Date:</strong></p>
+                                <p th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">31/01/2024 10:30</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Status:</strong></p>
+                                <span class="badge bg-warning" th:text="${order.status}">PENDING</span>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2"><strong>Total Amount:</strong></p>
+                                <p class="text-primary fs-5">
+                                    <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 0)}">0</span> VND
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <h6 class="mb-3"><i class="bi bi-truck"></i> Shipping Information</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Name:</strong></p>
+                                <p th:text="${order.customerName}">John Doe</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Email:</strong></p>
+                                <p th:text="${order.email}">john@example.com</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Phone:</strong></p>
+                                <p th:text="${order.phone}">+84 123 456 789</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>City:</strong></p>
+                                <p th:text="${order.city}">Ho Chi Minh City</p>
+                            </div>
+                            <div class="col-12">
+                                <p class="mb-1"><strong>Address:</strong></p>
+                                <p th:text="${order.shippingAddress}">123 Main Street</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Items -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="bi bi-box-seam"></i> Order Items
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${order.items}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img th:src="${item.book.imageUrl}" 
+                                                     th:alt="${item.book.title}" 
+                                                     class="img-thumbnail me-3" 
+                                                     style="width: 50px; height: 70px; object-fit: cover;">
+                                                <div>
+                                                    <h6 class="mb-0" th:text="${item.book.title}">Book Title</h6>
+                                                    <small class="text-muted" th:text="${item.book.author}">Author</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span th:text="${#numbers.formatDecimal(item.price, 1, 0)}">0</span> VND</td>
+                                        <td th:text="${item.quantity}">1</td>
+                                        <td class="text-end fw-bold">
+                                            <span th:text="${#numbers.formatDecimal(item.subtotal, 1, 0)}">0</span> VND
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                        <td class="text-end">
+                                            <strong class="text-primary fs-5">
+                                                <span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 0)}">0</span> VND
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="text-center">
+                    <a href="/" class="btn btn-primary me-2">
+                        <i class="bi bi-house-door"></i> Back to Home
+                    </a>
+                    <a href="/my-orders" class="btn btn-outline-primary">
+                        <i class="bi bi-list-ul"></i> View My Orders
+                    </a>
+                </div>
+                
+                <!-- Info Message -->
+                <div class="alert alert-info mt-4" role="alert">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>What's Next?</strong><br>
+                    We've sent a confirmation email to <strong th:text="${order.email}">your email</strong>. 
+                    You will receive updates about your order status. Thank you for shopping with us!
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

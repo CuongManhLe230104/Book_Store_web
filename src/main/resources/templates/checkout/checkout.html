@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" 
+      lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - BookStore</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <i class="bi bi-credit-card"></i> Checkout
+                </h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item"><a href="/cart">Cart</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Checkout Form -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-person-lines-fill"></i> Shipping Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="checkoutForm">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="customerName" class="form-label">Full Name *</label>
+                                    <input type="text" class="form-control" id="customerName" required>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label">Phone Number *</label>
+                                    <input type="tel" class="form-control" id="phone" required>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="city" class="form-label">City *</label>
+                                    <input type="text" class="form-control" id="city" required>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="shippingAddress" class="form-label">Shipping Address *</label>
+                                    <textarea class="form-control" id="shippingAddress" rows="3" required></textarea>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="postalCode" class="form-label">Postal Code</label>
+                                    <input type="text" class="form-control" id="postalCode">
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="notes" class="form-label">Order Notes (Optional)</label>
+                                    <textarea class="form-control" id="notes" rows="3" 
+                                              placeholder="Special instructions for delivery..."></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg w-100" id="placeOrderBtn">
+                                    <i class="bi bi-check-circle"></i> Place Order
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-receipt"></i> Order Summary
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Cart Items -->
+                        <div class="mb-3" style="max-height: 300px; overflow-y: auto;">
+                            <div th:each="item : ${cart.items}" class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                <img th:src="${item.book.imageUrl}" 
+                                     th:alt="${item.book.title}" 
+                                     class="img-thumbnail me-3" 
+                                     style="width: 60px; height: 80px; object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1" th:text="${item.book.title}">Book Title</h6>
+                                    <small class="text-muted">
+                                        Qty: <span th:text="${item.quantity}">1</span> × 
+                                        <span th:text="${#numbers.formatDecimal(item.price, 1, 0)}">0</span> VND
+                                    </small>
+                                </div>
+                                <div class="fw-bold text-primary">
+                                    <span th:text="${#numbers.formatDecimal(item.subtotal, 1, 0)}">0</span> VND
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Price Summary -->
+                        <div class="border-top pt-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Subtotal:</span>
+                                <span class="fw-bold"><span th:text="${#numbers.formatDecimal(subtotal, 1, 0)}">0</span> VND</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Tax (10%):</span>
+                                <span class="fw-bold"><span th:text="${#numbers.formatDecimal(tax, 1, 0)}">0</span> VND</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Shipping:</span>
+                                <span class="fw-bold text-success">FREE</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between fs-5">
+                                <strong>Total:</strong>
+                                <strong class="text-primary"><span th:text="${#numbers.formatDecimal(total, 1, 0)}">0</span> VND</strong>
+                            </div>
+                        </div>
+                        
+                        <!-- Security Badge -->
+                        <div class="text-center mt-3 p-3 bg-light rounded">
+                            <i class="bi bi-shield-check text-success fs-4"></i>
+                            <small class="d-block mt-2 text-muted">
+                                Secure Checkout<br>
+                                Your information is safe with us
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <th:block th:replace="~{layout::footer}"></th:block>
+    
+    <script>
+        document.getElementById('checkoutForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const placeOrderBtn = document.getElementById('placeOrderBtn');
+            const originalText = placeOrderBtn.innerHTML;
+            
+            // Disable button and show loading
+            placeOrderBtn.disabled = true;
+            placeOrderBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+            
+            // Get form data
+            const formData = {
+                customerName: document.getElementById('customerName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                shippingAddress: document.getElementById('shippingAddress').value,
+                city: document.getElementById('city').value,
+                postalCode: document.getElementById('postalCode').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            try {
+                const response = await fetch('/api/orders/checkout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Redirect to success page
+                    window.location.href = `/order-success?orderNumber=${data.orderNumber}`;
+                } else {
+                    alert('Error: ' + data.message);
+                    placeOrderBtn.disabled = false;
+                    placeOrderBtn.innerHTML = originalText;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+                placeOrderBtn.disabled = false;
+                placeOrderBtn.innerHTML = originalText;
+            }
+        });
+    </script>
+</body>
+</html>

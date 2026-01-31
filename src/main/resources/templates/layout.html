@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookStore - Your Online Bookshop</title>
+    <!-- Bootstrap CSS from CDN -->
+    <link th:fragment="link-css" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link th:fragment="custom-css" rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<head>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <!-- Header -->
+    <header th:fragment="header" class="header-top">
+        <!-- Top Bar -->
+        <div class="top-bar bg-dark text-white py-2">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small><i class="bi bi-envelope"></i> support@bookstore.com | <i class="bi bi-telephone"></i>
+                            +84 123 456 789</small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <small>
+                            <a href="#" class="text-white text-decoration-none"><i class="bi bi-facebook"></i></a>
+                            <a href="#" class="text-white text-decoration-none ms-3"><i class="bi bi-twitter"></i></a>
+                            <a href="#" class="text-white text-decoration-none ms-3"><i class="bi bi-instagram"></i></a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Header -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" href="/">
+                    <i class="bi bi-book-fill text-primary fs-2 me-2"></i>
+                    <span class="fw-bold fs-4 text-primary">BookStore</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarMain">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/"><i class="bi bi-house-door"></i> Home</a>
+                        </li>
+                        <!-- Shopping Cart - Only for authenticated users -->
+                        <li class="nav-item" sec:authorize="isAuthenticated()">
+                            <a class="nav-link cart-link" href="/cart">
+                                <i class="bi bi-cart3"></i>
+                                <span class="badge rounded-pill cart-badge" id="cartCount">0</span>
+                            </a>
+                        </li>
+
+                        <!-- When NOT authenticated - Show Login and Register -->
+                        <li class="nav-item" sec:authorize="!isAuthenticated()">
+                            <a class="nav-link" href="/login">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item" sec:authorize="!isAuthenticated()">
+                            <a class="nav-link" href="/register">
+                                <i class="bi bi-person-plus"></i> Register
+                            </a>
+                        </li>
+
+                        <!-- When authenticated - Show user dropdown -->
+                        <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i>
+                                <span sec:authentication="name">User</span>
+                                <span class="badge bg-primary" sec:authorize="hasRole('ADMIN')">Admin</span>
+                                <span class="badge bg-success"
+                                    sec:authorize="hasRole('USER') and !hasRole('ADMIN')">User</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <h6 class="dropdown-header">
+                                        <i class="bi bi-person"></i> <span sec:authentication="name">User</span>
+                                    </h6>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li sec:authorize="hasRole('ADMIN')">
+                                    <a class="dropdown-item" href="/admin/dashboard">
+                                        <i class="bi bi-speedometer2"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li><a class="dropdown-item" href="#">
+                                        <i class="bi bi-person"></i> Profile
+                                    </a></li>
+                                <li><a class="dropdown-item" href="#">
+                                        <i class="bi bi-gear"></i> Settings
+                                    </a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li>
+                                    <form th:action="@{/logout}" method="post" class="px-3">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right"></i> Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Search Bar -->
+        <div class="search-bar bg-light py-3">
+            <div class="container">
+                <form class="d-flex" th:action="@{/books/search}" method="get">
+                    <div class="input-group">
+                        <input class="form-control form-control-lg" type="search"
+                            placeholder="Search for books by title, author..." name="keyword">
+                        <button class="btn btn-primary btn-lg" type="submit">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div th:fragment="content" class="flex-grow-1"></div>
+
+    <!-- Footer -->
+    <footer th:fragment="footer" class="footer bg-dark text-white mt-5">
+        <div class="container py-5">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="text-primary"><i class="bi bi-book-fill"></i> BookStore</h5>
+                    <p class="text-muted">Your trusted online bookshop with thousands of titles across all genres. Find
+                        your next great read today!</p>
+                    <div class="social-links">
+                        <a href="#" class="text-white me-3"><i class="bi bi-facebook fs-4"></i></a>
+                        <a href="#" class="text-white me-3"><i class="bi bi-twitter fs-4"></i></a>
+                        <a href="#" class="text-white me-3"><i class="bi bi-instagram fs-4"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-youtube fs-4"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-4">
+                    <h6 class="text-uppercase mb-3">Quick Links</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/books" class="text-muted text-decoration-none">All Books</a></li>
+                        <li><a href="/categories" class="text-muted text-decoration-none">Categories</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">New Arrivals</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Best Sellers</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="text-uppercase mb-3">Customer Service</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-muted text-decoration-none">Help Center</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Track Order</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Returns</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Shipping Info</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <h6 class="text-uppercase mb-3">Contact Us</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li><i class="bi bi-geo-alt"></i> 123 Book Street, District 1, HCMC</li>
+                        <li><i class="bi bi-telephone"></i> +84 123 456 789</li>
+                        <li><i class="bi bi-envelope"></i> support@bookstore.com</li>
+                        <li><i class="bi bi-clock"></i> Mon-Sat: 9AM - 6PM</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom bg-darker py-3">
+            <div class="container text-center">
+                <small>&copy; <span th:text="${#dates.year(#dates.createNow())}"></span> BookStore. All Rights Reserved.
+                    Made with <i class="bi bi-heart-fill text-danger"></i> by
+                    <a href="https://www.hutech.edu.vn/" class="text-primary text-decoration-none">HUTECH Students</a>
+                </small>
+            </div>
+        </div>
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Cart count loader -->
+        <script sec:authorize="isAuthenticated()">
+            // Load cart count on page load
+            document.addEventListener('DOMContentLoaded', async function () {
+                try {
+                    const response = await fetch('/api/cart/count');
+                    if (response.ok) {
+                        const count = await response.json();
+                        const cartBadge = document.getElementById('cartCount');
+                        if (cartBadge) {
+                            cartBadge.textContent = count;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading cart count:', error);
+                }
+            });
+            
+            // Global function to update cart count (can be called from any page)
+            window.updateCartCount = async function() {
+                try {
+                    const response = await fetch('/api/cart/count');
+                    if (response.ok) {
+                        const count = await response.json();
+                        const cartBadge = document.getElementById('cartCount');
+                        if (cartBadge) {
+                            cartBadge.textContent = count;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error updating cart count:', error);
+                }
+            };
+        </script>
+    </footer>
+</body>
+
+</html>

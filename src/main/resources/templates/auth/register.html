@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - BookStore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px 0;
+        }
+        
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        .register-left {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 60px 40px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .register-left h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .register-left p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .register-right {
+            padding: 60px 40px;
+        }
+        
+        .register-right h2 {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .register-right .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .form-control {
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-register {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .alert {
+            border-radius: 10px;
+        }
+        
+        .password-strength {
+            height: 5px;
+            border-radius: 5px;
+            margin-top: 5px;
+            background: #e0e0e0;
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container row g-0">
+        <!-- Left Side -->
+        <div class="col-md-5 register-left">
+            <i class="bi bi-book-half fs-1 mb-4"></i>
+            <h1>Join Us!</h1>
+            <p>Create an account to discover amazing books and start your reading journey</p>
+            <div class="mt-4">
+                <div class="mb-3">
+                    <i class="bi bi-check-circle fs-4 me-2"></i>
+                    <span>Free Shipping</span>
+                </div>
+                <div class="mb-3">
+                    <i class="bi bi-check-circle fs-4 me-2"></i>
+                    <span>24/7 Support</span>
+                </div>
+                <div>
+                    <i class="bi bi-check-circle fs-4 me-2"></i>
+                    <span>Exclusive Deals</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side -->
+        <div class="col-md-7 register-right">
+            <div class="mb-4">
+                <h2>Create Account</h2>
+                <p class="subtitle">Fill in the details to get started</p>
+            </div>
+            
+            <!-- Success/Error Messages -->
+            <div id="alertContainer"></div>
+            
+            <!-- Registration Form -->
+            <form id="registerForm">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="username" class="form-label">
+                            <i class="bi bi-person"></i> Username *
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="username" 
+                               name="username" 
+                               placeholder="Choose a username"
+                               required 
+                               minlength="3"
+                               maxlength="50">
+                        <div class="invalid-feedback">
+                            Username must be between 3 and 50 characters
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="email" class="form-label">
+                            <i class="bi bi-envelope"></i> Email *
+                        </label>
+                        <input type="email" 
+                               class="form-control" 
+                               id="email" 
+                               name="email" 
+                               placeholder="your.email@example.com"
+                               required>
+                        <div class="invalid-feedback">
+                            Please enter a valid email address
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="fullName" class="form-label">
+                        <i class="bi bi-person-badge"></i> Full Name
+                    </label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="fullName" 
+                           name="fullName" 
+                           placeholder="Your full name">
+                </div>
+                
+                <div class="mb-3">
+                    <label for="phoneNumber" class="form-label">
+                        <i class="bi bi-telephone"></i> Phone Number
+                    </label>
+                    <input type="tel" 
+                           class="form-control" 
+                           id="phoneNumber" 
+                           name="phoneNumber" 
+                           placeholder="+84 123 456 789">
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="password" class="form-label">
+                            <i class="bi bi-lock"></i> Password *
+                        </label>
+                        <input type="password" 
+                               class="form-control" 
+                               id="password" 
+                               name="password" 
+                               placeholder="Create a password"
+                               required
+                               minlength="6">
+                        <div class="password-strength">
+                            <div class="password-strength-bar" id="strengthBar"></div>
+                        </div>
+                        <small class="text-muted">Minimum 6 characters</small>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="confirmPassword" class="form-label">
+                            <i class="bi bi-lock-fill"></i> Confirm Password *
+                        </label>
+                        <input type="password" 
+                               class="form-control" 
+                               id="confirmPassword" 
+                               name="confirmPassword" 
+                               placeholder="Confirm your password"
+                               required
+                               minlength="6">
+                        <div class="invalid-feedback">
+                            Passwords do not match
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3 form-check">
+                    <input class="form-check-input" 
+                           type="checkbox" 
+                           id="terms"
+                           required>
+                    <label class="form-check-label" for="terms">
+                        I agree to the <a href="#" class="text-decoration-none">Terms and Conditions</a>
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-register w-100 mb-3" id="submitBtn">
+                    <i class="bi bi-person-plus me-2"></i>
+                    Create Account
+                </button>
+            </form>
+            
+            <p class="text-center mt-4">
+                Already have an account? 
+                <a href="/login" class="text-decoration-none fw-bold">Login here</a>
+            </p>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Password strength indicator
+        const passwordInput = document.getElementById('password');
+        const strengthBar = document.getElementById('strengthBar');
+        
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            
+            if (password.length >= 6) strength += 25;
+            if (password.length >= 10) strength += 25;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 25;
+            if (/\d/.test(password)) strength += 25;
+            
+            strengthBar.style.width = strength + '%';
+            
+            if (strength <= 25) {
+                strengthBar.style.backgroundColor = '#dc3545';
+            } else if (strength <= 50) {
+                strengthBar.style.backgroundColor = '#ffc107';
+            } else if (strength <= 75) {
+                strengthBar.style.backgroundColor = '#17a2b8';
+            } else {
+                strengthBar.style.backgroundColor = '#28a745';
+            }
+        });
+        
+        // Form submission
+        const registerForm = document.getElementById('registerForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const alertContainer = document.getElementById('alertContainer');
+        
+        registerForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Validate password match
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                document.getElementById('confirmPassword').classList.add('is-invalid');
+                return;
+            } else {
+                document.getElementById('confirmPassword').classList.remove('is-invalid');
+            }
+            
+            // Prepare data
+            const formData = {
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                password: password,
+                confirmPassword: confirmPassword,
+                fullName: document.getElementById('fullName').value,
+                phoneNumber: document.getElementById('phoneNumber').value
+            };
+            
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating account...';
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Success
+                    alertContainer.innerHTML = `
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Registration successful! Redirecting to login...
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                    
+                    // Redirect to login after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                } else {
+                    // Error
+                    alertContainer.innerHTML = `
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            ${data.error || 'Registration failed. Please try again.'}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                    
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-person-plus me-2"></i>Create Account';
+                }
+            } catch (error) {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        An error occurred. Please try again later.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+                
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="bi bi-person-plus me-2"></i>Create Account';
+            }
+        });
+    </script>
+</body>
+</html>
