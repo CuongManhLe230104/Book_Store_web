@@ -33,30 +33,75 @@ public class BookViewController {
     private final CategoryService categoryService;
     private final FileUploadService fileUploadService;
 
-    // Hiển thị danh sách sách với phân trang
+    // Hiển thị danh sách sách với phân trang và filter
     @GetMapping
     public String showBookList(
-            @RequestParam(defaultValue = "0") int pageNo,
-            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(defaultValue = "newest") String sortBy,
+            @RequestParam(required = false) String keyword,
             Model model) {
         
-        List<Book> books = bookService.getAllBooks();
-        int totalPages = (books.size() + 9) / 10; // 10 items per page
+        List<Book> books;
+        
+        // Filter by keyword if provided
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            books = bookService.searchBooksByTitle(keyword);
+        }
+        // Filter by category if provided
+        else if (categoryId != null) {
+            books = bookService.getBooksByCategory(categoryId);
+        }
+        // Filter by price range if provided
+        else if (minPrice != null && maxPrice != null) {
+            books = bookService.getBooksByPriceRange(minPrice, maxPrice);
+        }
+        // Get all books
+        else {
+            books = bookService.getAllBooks();
+        }
+        
+        // Apply sorting
+        books = applySorting(books, sortBy);
+        
+        // Add categories for filter
+        List<Category> categories = categoryService.getAllCategories();
         
         model.addAttribute("books", books);
-        model.addAttribute("currentPage", pageNo);
-        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("categories", categories);
+        model.addAttribute("selectedCategory", categoryId);
+        model.addAttribute("selectedSort", sortBy);
+        model.addAttribute("minPrice", minPrice);
+        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("keyword", keyword);
+        
         return "book/list";
+    }
+    
+    // Helper method to apply sorting
+    private List<Book> applySorting(List<Book> books, String sortBy) {
+        return switch (sortBy) {
+            case "price-asc" -> books.stream()
+                    .sorted((b1, b2) -> Double.compare(b1.getPrice(), b2.getPrice()))
+                    .toList();
+            case "price-desc" -> books.stream()
+                    .sorted((b1, b2) -> Double.compare(b2.getPrice(), b1.getPrice()))
+                    .toList();
+            case "title" -> books.stream()
+                    .sorted((b1, b2) -> b1.getTitle().compareToIgnoreCase(b2.getTitle()))
+                    .toList();
+            case "newest" -> books.stream()
+                    .sorted((b1, b2) -> Integer.compare(b2.getPublicationYear(), b1.getPublicationYear()))
+                    .toList();
+            default -> books;
+        };
     }
 
     // Tìm kiếm sách
     @GetMapping("/search")
     public String searchBooks(@RequestParam String keyword, Model model) {
-        List<Book> books = bookService.searchBooksByTitle(keyword);
-        model.addAttribute("books", books);
-        model.addAttribute("currentPage", 0);
-        model.addAttribute("totalPages", 1);
-        return "book/list";
+        return "redirect:/books?keyword=" + keyword;
     }
 
     // Hiển thị form thêm sách

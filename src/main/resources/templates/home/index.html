@@ -1,242 +1,716 @@
-<!DOCTYPE html> 
-<html xmlns:th="http://www.thymeleaf.org" lang="en"> 
-<head> 
-    <meta charset="UTF-8"> 
-    <meta http-equiv="X-UA-Compatible" content="IE=edge"> 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-    <title>BookStore - Home</title> 
-    <th:block th:replace="~{layout::link-css}"></th:block> 
-    <th:block th:replace="~{layout::custom-css}"></th:block> 
-</head> 
-<body> 
-<th:block th:replace="~{layout::header}"></th:block> 
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 
-<!-- Hero Section -->
-<div class="hero-section">
-    <div class="container">
-        <div class="row align-items-center py-5">
-            <div class="col-md-6">
-                <h1 class="display-4 fw-bold mb-3">Welcome to BookStore</h1>
-                <p class="lead mb-4">Discover thousands of books across all genres. Your next great read is just a click away!</p>
-            </div>
-            <div class="col-md-6">
-                <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=600" 
-                     class="img-fluid rounded shadow" alt="Books">
-            </div>
-        </div>
-    </div>
-</div>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookStore - Home</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
 
-<!-- Features Section -->
-<div class="features-section py-5 bg-light">
-    <div class="container">
-        <div class="row text-center">
-            <div class="col-md-3 mb-4">
-                <div class="feature-box p-4 bg-white rounded shadow-sm">
-                    <i class="bi bi-truck fs-1 text-primary mb-3"></i>
-                    <h5>Free Shipping</h5>
-                    <p class="text-muted">Free delivery on orders over $50</p>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center py-5">
+                <div class="col-md-6">
+                    <h1 class="display-4 fw-bold mb-3">Welcome to BookStore</h1>
+                    <p class="lead mb-4">Discover thousands of books across all genres. Your next great read is just a
+                        click away!</p>
                 </div>
-            </div>
-            <div class="col-md-3 mb-4">
-                <div class="feature-box p-4 bg-white rounded shadow-sm">
-                    <i class="bi bi-shield-check fs-1 text-success mb-3"></i>
-                    <h5>Secure Payment</h5>
-                    <p class="text-muted">100% secure transactions</p>
-                </div>
-            </div>
-            <div class="col-md-3 mb-4">
-                <div class="feature-box p-4 bg-white rounded shadow-sm">
-                    <i class="bi bi-arrow-clockwise fs-1 text-warning mb-3"></i>
-                    <h5>Easy Returns</h5>
-                    <p class="text-muted">30-day return policy</p>
-                </div>
-            </div>
-            <div class="col-md-3 mb-4">
-                <div class="feature-box p-4 bg-white rounded shadow-sm">
-                    <i class="bi bi-headset fs-1 text-info mb-3"></i>
-                    <h5>24/7 Support</h5>
-                    <p class="text-muted">Dedicated customer service</p>
+                <div class="col-md-6">
+                    <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=600"
+                        class="img-fluid rounded shadow" alt="Books">
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Categories Section -->
-<div class="categories-section py-5">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-5">
-            <h2>Popular Categories</h2>
+    <!-- Features Section -->
+    <div class="features-section py-5 bg-light">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3 mb-4">
+                    <div class="feature-box p-4 bg-white rounded shadow-sm">
+                        <i class="bi bi-truck fs-1 text-primary mb-3"></i>
+                        <h5>Free Shipping</h5>
+                        <p class="text-muted">Free delivery on orders over $50</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="feature-box p-4 bg-white rounded shadow-sm">
+                        <i class="bi bi-shield-check fs-1 text-success mb-3"></i>
+                        <h5>Secure Payment</h5>
+                        <p class="text-muted">100% secure transactions</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="feature-box p-4 bg-white rounded shadow-sm">
+                        <i class="bi bi-arrow-clockwise fs-1 text-warning mb-3"></i>
+                        <h5>Easy Returns</h5>
+                        <p class="text-muted">30-day return policy</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="feature-box p-4 bg-white rounded shadow-sm">
+                        <i class="bi bi-headset fs-1 text-info mb-3"></i>
+                        <h5>24/7 Support</h5>
+                        <p class="text-muted">Dedicated customer service</p>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="row">
-            <div class="col-md-3 mb-4" th:each="category, iterStat : ${categories}" th:if="${iterStat.index < 4}">
-                <div class="category-card text-center p-4 rounded"
-                     th:classappend="${iterStat.index % 4 == 0} ? 'bg-primary bg-opacity-10' : 
+    </div>
+
+    <!-- Categories Section -->
+    <div class="categories-section py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <h2>Popular Categories</h2>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-4" th:each="category, iterStat : ${categories}" th:if="${iterStat.index < 4}">
+                    <div class="category-card text-center p-4 rounded"
+                        th:classappend="${iterStat.index % 4 == 0} ? 'bg-primary bg-opacity-10' : 
                                     (${iterStat.index % 4 == 1} ? 'bg-success bg-opacity-10' : 
                                     (${iterStat.index % 4 == 2} ? 'bg-warning bg-opacity-10' : 'bg-info bg-opacity-10'))">
-                    <i class="bi fs-1 mb-3"
-                       th:classappend="${iterStat.index % 4 == 0} ? 'bi-book text-primary' : 
+                        <i class="bi fs-1 mb-3"
+                            th:classappend="${iterStat.index % 4 == 0} ? 'bi-book text-primary' : 
                                       (${iterStat.index % 4 == 1} ? 'bi-journal-code text-success' : 
                                       (${iterStat.index % 4 == 2} ? 'bi-palette text-warning' : 'bi-mortarboard text-info'))"></i>
-                    <h5 th:text="${category.name}">Category Name</h5>
-                    <p class="text-muted mb-2" th:text="${category.books != null ? category.books.size() : 0} + ' books'"></p>
-                    <a href="/books" class="btn btn-sm btn-outline-primary mt-2">Explore</a>
+                        <h5 th:text="${category.name}">Category Name</h5>
+                        <p class="text-muted mb-2"
+                            th:text="${category.books != null ? category.books.size() : 0} + ' books'"></p>
+                        <a href="/books" class="btn btn-sm btn-outline-primary mt-2">Explore</a>
+                    </div>
                 </div>
-            </div>
-            <div class="col-12 text-center" th:if="${#lists.isEmpty(categories)}">
-                <p class="text-muted">No categories available.
+                <div class="col-12 text-center" th:if="${#lists.isEmpty(categories)}">
+                    <p class="text-muted">No categories available.
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Featured Books Section -->
-<div class="featured-books-section py-5 bg-light">
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-5">
-            <h2>Featured Books</h2>
-        </div>
-        <div class="row">
-            <div class="col-md-3 mb-4" th:each="book : ${recentBooks}">
-                <div class="card book-card h-100 shadow-sm">
-                    <div class="book-image-container">
-                        <img th:if="${book.imageUrl}" 
-                             th:src="${book.imageUrl}" 
-                             class="card-img-top" 
-                             alt="Book cover"
-                             style="height: 300px; object-fit: cover;">
-                        <img th:unless="${book.imageUrl}" 
-                             src="https://via.placeholder.com/300x400?text=No+Image" 
-                             class="card-img-top" 
-                             alt="No image">
+    <!-- Search Bar -->
+        <div class="search-bar bg-light py-3">
+            <div class="container">
+                <form class="d-flex" th:action="@{/books/search}" method="get">
+                    <div class="input-group">
+                        <input class="form-control form-control-lg" type="search"
+                            placeholder="Search for books by title, author..." name="keyword">
+                        <button class="btn btn-primary btn-lg" type="submit">
+                            <i class="bi bi-search"></i> Search
+                        </button>
                     </div>
-                    <div class="card-body d-flex flex-column">
-                        <span class="badge bg-primary mb-2" style="width: fit-content;" 
-                              th:text="${book.category?.name ?: 'Uncategorized'}"></span>
-                        <h5 class="card-title" th:text="${book.title}">Book Title</h5>
-                        <p class="card-text text-muted mb-2">
-                            <small><i class="bi bi-person"></i> <span th:text="${book.author}"></span></small>
-                        </p>
-                        <h4 class="text-primary mt-auto mb-3">
-                            <span th:text="${#numbers.formatDecimal(book.price, 0, 0)}"></span> VND
-                        </h4>
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-primary" 
-                                    th:onclick="|addToCart(${book.id})|"
+                </form>
+            </div>
+        </div>
+    <!-- Featured Books Section -->
+    <div class="featured-books-section py-5 bg-light">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <h2>Featured Books</h2>
+            </div>
+            <div class="row">
+                <div class="col-md-3 mb-4" th:each="book : ${recentBooks}">
+                    <div class="card book-card h-100 shadow-sm">
+                        <div class="book-image-container">
+                            <img th:if="${book.imageUrl}" th:src="${book.imageUrl}" class="card-img-top"
+                                alt="Book cover" style="height: 300px; object-fit: cover;">
+                            <img th:unless="${book.imageUrl}" src="https://via.placeholder.com/300x400?text=No+Image"
+                                class="card-img-top" alt="No image">
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <span class="badge bg-primary mb-2" style="width: fit-content;"
+                                th:text="${book.category?.name ?: 'Uncategorized'}"></span>
+                            <h5 class="card-title" th:text="${book.title}">Book Title</h5>
+                            <p class="card-text text-muted mb-2">
+                                <small><i class="bi bi-person"></i> <span th:text="${book.author}"></span></small>
+                            </p>
+                            <h4 class="text-primary mt-auto mb-3">
+                                <span th:text="${#numbers.formatDecimal(book.price, 0, 0)}"></span> VND
+                            </h4>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-primary" th:onclick="|addToCart(${book.id})|"
                                     sec:authorize="isAuthenticated()">
-                                <i class="bi bi-cart-plus"></i> Add to Cart
-                            </button>
-                            <a href="/login" class="btn btn-outline-primary" 
-                               sec:authorize="!isAuthenticated()">
-                                <i class="bi bi-box-arrow-in-right"></i> Login to Buy
-                            </a>
+                                    <i class="bi bi-cart-plus"></i> Add to Cart
+                                </button>
+                                <a href="/login" class="btn btn-outline-primary" sec:authorize="!isAuthenticated()">
+                                    <i class="bi bi-box-arrow-in-right"></i> Login to Buy
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-12 text-center" th:if="${#lists.isEmpty(recentBooks)}">
-                <i class="bi bi-inbox fs-1 text-muted"></i>
-                <h4 class="mt-3 text-muted">No books available yet</h4>
-                <p class="text-muted">Be the first to add books to your store!</p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Statistics Section -->
-<div class="statistics-section py-5">
-    <div class="container">
-        <div class="row text-center">
-            <div class="col-md-4 mb-4">
-                <div class="stat-box p-4 bg-white rounded shadow-sm">
-                    <i class="bi bi-book-fill fs-1 text-primary mb-3"></i>
-                    <h2 class="fw-bold" th:text="${totalBooks}">0</h2>
-                    <p class="text-muted">Total Books</p>
-                </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="stat-box p-4 bg-white rounded shadow-sm">
-                    <i class="bi bi-grid-fill fs-1 text-success mb-3"></i>
-                    <h2 class="fw-bold" th:text="${totalCategories}">0</h2>
-                    <p class="text-muted">Categories</p>
-                </div>
-            </div>
-            <div class="col-md-4 mb-4">
-                <div class="stat-box p-4 bg-white rounded shadow-sm">
-                    <i class="bi bi-people-fill fs-1 text-warning mb-3"></i>
-                    <h2 class="fw-bold">1000+</h2>
-                    <p class="text-muted">Happy Customers</p>
+                <div class="col-12 text-center" th:if="${#lists.isEmpty(recentBooks)}">
+                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                    <h4 class="mt-3 text-muted">No books available yet</h4>
+                    <p class="text-muted">Be the first to add books to your store!</p>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Newsletter Section -->
-<div class="newsletter-section py-5 bg-primary text-white">
-    <div class="container text-center">
-        <h3 class="mb-3">Subscribe to Our Newsletter</h3>
-        <p class="mb-4">Get the latest updates on new arrivals and special offers!</p>
-        <form class="row g-3 justify-content-center">
-            <div class="col-md-4">
-                <input type="email" class="form-control form-control-lg" placeholder="Enter your email">
+    <!-- Statistics Section -->
+    <div class="statistics-section py-5">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-4 mb-4">
+                    <div class="stat-box p-4 bg-white rounded shadow-sm">
+                        <i class="bi bi-book-fill fs-1 text-primary mb-3"></i>
+                        <h2 class="fw-bold" th:text="${totalBooks}">0</h2>
+                        <p class="text-muted">Total Books</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="stat-box p-4 bg-white rounded shadow-sm">
+                        <i class="bi bi-grid-fill fs-1 text-success mb-3"></i>
+                        <h2 class="fw-bold" th:text="${totalCategories}">0</h2>
+                        <p class="text-muted">Categories</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="stat-box p-4 bg-white rounded shadow-sm">
+                        <i class="bi bi-people-fill fs-1 text-warning mb-3"></i>
+                        <h2 class="fw-bold">1000+</h2>
+                        <p class="text-muted">Happy Customers</p>
+                    </div>
+                </div>
             </div>
-            <div class="col-auto">
-                <button type="submit" class="btn btn-light btn-lg">Subscribe</button>
-            </div>
-        </form>
+        </div>
     </div>
-</div>
 
-<th:block th:replace="~{layout::footer}"></th:block>
+    <!-- Newsletter Section -->
+    <div class="newsletter-section py-5 bg-primary text-white">
+        <div class="container text-center">
+            <h3 class="mb-3">Subscribe to Our Newsletter</h3>
+            <p class="mb-4">Get the latest updates on new arrivals and special offers!</p>
+            <form class="row g-3 justify-content-center">
+                <div class="col-md-4">
+                    <input type="email" class="form-control form-control-lg" placeholder="Enter your email">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-light btn-lg">Subscribe</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-<script>
-    // Add to cart function
-    async function addToCart(bookId) {
-        try {
-            const response = await fetch(`/api/cart/add?bookId=${bookId}&quantity=1`, {
-                method: 'POST'
-            });
-            
-            const data = await response.json();
-            
-            if (data.success) {
-                // Show success message
-                alert('Book added to cart successfully!');
-                
-                // Update cart count in header
-                updateCartCount();
-            } else {
-                alert('Failed to add to cart: ' + data.message);
+    <th:block th:replace="~{layout::footer}"></th:block>
+
+    <script>
+        // Add to cart function
+        async function addToCart(bookId) {
+            try {
+                const response = await fetch(`/api/cart/add?bookId=${bookId}&quantity=1`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Show success message
+                    alert('Book added to cart successfully!');
+
+                    // Update cart count in header
+                    updateCartCount();
+                } else {
+                    alert('Failed to add to cart: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error adding to cart. Please try again.');
             }
-        } catch (error) {
-            console.error('Error:', error);
-            alert('Error adding to cart. Please try again.');
         }
-    }
-    
-    // Update cart count badge
-    async function updateCartCount() {
-        try {
-            const response = await fetch('/api/cart/count');
-            if (response.ok) {
-                const count = await response.json();
-                const cartBadge = document.getElementById('cartCount');
-                if (cartBadge) {
-                    cartBadge.textContent = count;
-                    if (count > 0) {
-                        cartBadge.style.display = 'inline-block';
-                    } else {
-                        cartBadge.style.display = 'none';
+
+        // Update cart count badge
+        async function updateCartCount() {
+            try {
+                const response = await fetch('/api/cart/count');
+                if (response.ok) {
+                    const count = await response.json();
+                    const cartBadge = document.getElementById('cartCount');
+                    if (cartBadge) {
+                        cartBadge.textContent = count;
+                        if (count > 0) {
+                            cartBadge.style.display = 'inline-block';
+                        } else {
+                            cartBadge.style.display = 'none';
+                        }
                     }
                 }
+            } catch (error) {
+                console.error('Error updating cart count:', error);
             }
-        } catch (error) {
-            console.error('Error updating cart count:', error);
         }
-    }
-</script>
+    </script>
 
-</body> 
+    <!-- Chat Widget -->
+    <div id="chatWidget">
+        <div id="chatButton" class="chat-button">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsOgAnTXLTdqHypLqQELl_8zBkBrwrMuEXDw&s"
+                            alt="BookStore Logo" class="chat-logo-img">
+        </div>
+
+        <div id="chatWindow" class="chat-window">
+            <div class="chat-header">
+                <div class="d-flex align-items-center">
+                    <div class="chat-logo-container">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsOgAnTXLTdqHypLqQELl_8zBkBrwrMuEXDw&s"
+                            alt="BookStore Logo" class="chat-logo-img">
+                    </div>
+                    <div>
+                        <h6 class="mb-0 text-white">BookStore Admin</h6>
+                        <small class="text-white-50">Chat với chúng tôi</small>
+                    </div>
+                </div>
+                <button id="chatClose" class="chat-close-btn text-white">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div id="chatBody" class="chat-body">
+                <div class="chat-welcome">
+                    <i class="bi bi-chat-heart-fill text-primary" style="font-size: 2rem;"></i>
+                    <p class="mt-2">Xin chào! Chúng tôi có thể giúp gì cho bạn?</p>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <input type="text" id="chatMessageInput" class="form-control" placeholder="Nhập nội dung..." />
+
+                <button id="chatSendBtn" class="chat-send-btn">
+                    <i class="bi bi-send-fill"></i> Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* --- 1. NÚT CHAT TRÒN (Launcher) --- */
+        .chat-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            /* Gradient xanh hiện đại */
+            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            /* Bóng đổ tạo chiều sâu */
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4);
+            z-index: 9999;
+            /* Đảm bảo luôn nổi trên cùng */
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .chat-button:hover {
+            transform: scale(1.1) rotate(-5deg);
+            /* Hiệu ứng lắc nhẹ khi di chuột */
+            box-shadow: 0 8px 25px rgba(13, 110, 253, 0.5);
+        }
+
+        .chat-button i {
+            color: white;
+            font-size: 28px;
+        }
+
+        /* --- 2. CỬA SỔ CHAT --- */
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 360px;
+            /* Độ rộng vừa phải */
+            height: 520px;
+            background: white;
+            border-radius: 20px;
+            /* Bo góc mềm mại hơn */
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: none;
+            /* Mặc định ẩn */
+            flex-direction: column;
+            z-index: 10000;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .chat-window.active {
+            display: flex;
+            animation: slideUp 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* --- 3. HEADER (CÓ LOGO) --- */
+        .chat-header {
+            background: linear-gradient(135deg, #0d6efd, #0b5ed7);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Phần chứa Logo và Tên */
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Chỉnh sửa CSS cho Logo Ảnh */
+        .chat-logo-img {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            /* Giúp ảnh không bị méo */
+            background: white;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            padding: 2px;
+            /* Tạo khoảng trắng nhỏ giữa ảnh và viền */
+        }
+
+        .chat-header h6 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.3px;
+        }
+
+        .chat-header small {
+            font-size: 12px;
+            opacity: 0.9;
+            display: block;
+        }
+
+        .chat-close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-close-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: rotate(90deg);
+        }
+
+        /* --- 4. NỘI DUNG CHAT (BODY) --- */
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #f5f7fb;
+            /* Màu nền xám xanh nhạt dịu mắt */
+            scroll-behavior: smooth;
+        }
+
+        /* Tùy chỉnh thanh cuộn cho đẹp */
+        .chat-body::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .chat-welcome {
+            text-align: center;
+            margin-top: 50px;
+            color: #64748b;
+        }
+
+        .chat-welcome i {
+            font-size: 40px;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* --- 5. TIN NHẮN --- */
+        .chat-message {
+            display: flex;
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-content {
+            max-width: 80%;
+            padding: 10px 15px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        /* Tin nhắn Admin (Bên trái) */
+        .chat-message.admin {
+            justify-content: flex-start;
+        }
+
+        .chat-message.admin .message-content {
+            background: white;
+            color: #334155;
+            border-radius: 15px 15px 15px 2px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Tin nhắn Người dùng (Bên phải) */
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+
+        .chat-message.user .message-content {
+            background: #0d6efd;
+            /* Màu xanh chủ đạo */
+            color: white;
+            border-radius: 15px 15px 2px 15px;
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+        }
+
+        /* --- 6. KHUNG NHẬP LIỆU (INPUT) --- */
+        .chat-input {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: 2px solid #f1f5f9;
+            border-radius: 50px;
+            /* Bo tròn hoàn toàn */
+            padding: 12px 20px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: #0d6efd;
+            background: #f8fbff;
+        }
+
+        /* Nút gửi (Máy bay) */
+        .chat-send-btn {
+            width: 45px;
+            height: 45px;
+            background: #0d6efd;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .chat-send-btn:hover {
+            background: #0b5ed7;
+            transform: scale(1.05);
+        }
+
+        /* ICON MÁY BAY MÀU TRẮNG */
+        .chat-send-btn i {
+            color: white !important;
+            /* Bắt buộc màu trắng */
+            font-size: 18px;
+            margin-left: -2px;
+            /* Căn chỉnh quang học để icon nằm giữa */
+            transform: rotate(45deg);
+            /* Xoay máy bay hướng lên trên 1 chút cho đẹp */
+        }
+
+        /* --- RESPONSIVE MOBILE --- */
+        @media (max-width: 576px) {
+            .chat-window {
+                width: 100%;
+                height: 100%;
+                bottom: 0;
+                right: 0;
+                border-radius: 0;
+            }
+
+            .chat-button {
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+
+    <script>
+        (function () {
+            const chatButton = document.getElementById('chatButton');
+            const chatWindow = document.getElementById('chatWindow');
+            const chatClose = document.getElementById('chatClose');
+            const chatSendBtn = document.getElementById('chatSendBtn');
+            const chatMessageInput = document.getElementById('chatMessageInput');
+            const chatBody = document.getElementById('chatBody');
+            let messageRefreshInterval = null;
+
+            // Toggle chat window
+            chatButton.addEventListener('click', function () {
+                chatWindow.classList.toggle('active');
+                if (chatWindow.classList.contains('active')) {
+                    chatMessageInput.focus();
+                    loadMessages();
+                    // Start auto-refresh
+                    messageRefreshInterval = setInterval(loadMessages, 3000);
+                } else {
+                    // Stop auto-refresh
+                    if (messageRefreshInterval) {
+                        clearInterval(messageRefreshInterval);
+                        messageRefreshInterval = null;
+                    }
+                }
+            });
+
+            // Close chat window
+            chatClose.addEventListener('click', function () {
+                chatWindow.classList.remove('active');
+                if (messageRefreshInterval) {
+                    clearInterval(messageRefreshInterval);
+                    messageRefreshInterval = null;
+                }
+            });
+
+            // Load all messages
+            async function loadMessages() {
+                try {
+                    const response = await fetch('/api/chat/messages');
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        chatBody.innerHTML = '';
+                        
+                        if (data.data.length === 0) {
+                            chatBody.innerHTML = `
+                                <div class="chat-welcome">
+                                    <i class="bi bi-chat-heart-fill"></i>
+                                    <p>Xin chào! Chúng tôi có thể giúp gì cho bạn?</p>
+                                </div>
+                            `;
+                        } else {
+                            data.data.forEach(msg => {
+                                addMessageToUI(msg.message, msg.senderType.toLowerCase(), msg.createdAt);
+                            });
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error loading messages:', error);
+                }
+            }
+
+            // Send message
+            async function sendMessage() {
+                const message = chatMessageInput.value.trim();
+                if (message === '') return;
+
+                try {
+                    const response = await fetch('/api/chat/send', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: `message=${encodeURIComponent(message)}`
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        chatMessageInput.value = '';
+                        await loadMessages();
+                    } else {
+                        alert('Failed to send message. Please try again.');
+                    }
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    alert('Error sending message. Please try again.');
+                }
+            }
+
+            // Add message to UI
+            function addMessageToUI(text, sender, createdAt) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message ${sender}`;
+
+                const timeString = formatTime(createdAt);
+
+                messageDiv.innerHTML = `
+                    <div class="message-content">
+                        ${text}
+                        <span class="message-time">${timeString}</span>
+                    </div>
+                `;
+
+                chatBody.appendChild(messageDiv);
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }
+
+            // Format time
+            function formatTime(dateStr) {
+                const date = new Date(dateStr);
+                return date.getHours().toString().padStart(2, '0') + ':' +
+                       date.getMinutes().toString().padStart(2, '0');
+            }
+
+            // Send on button click
+            chatSendBtn.addEventListener('click', sendMessage);
+
+            // Send on Enter key
+            chatMessageInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        })();
+    </script>
+
+</body>
+
 </html>

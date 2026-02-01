@@ -5,6 +5,12 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BookStore - Your Online Bookshop</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" th:href="@{/images/logo.png}">
+    <link rel="shortcut icon" type="image/png" th:href="@{/images/logo.png}">
+    <link rel="apple-touch-icon" th:href="@{/images/logo.png}">
+    
     <!-- Bootstrap CSS from CDN -->
     <link th:fragment="link-css" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
         rel="stylesheet">
@@ -76,7 +82,7 @@
                         <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-person-circle"></i>
-                                <span sec:authentication="name">User</span>
+                                <span sec:authentication="principal.fullName">User</span>
                                 <span class="badge bg-primary" sec:authorize="hasRole('ADMIN')">Admin</span>
                                 <span class="badge bg-success"
                                     sec:authorize="hasRole('USER') and !hasRole('ADMIN')">User</span>
@@ -84,7 +90,7 @@
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
                                     <h6 class="dropdown-header">
-                                        <i class="bi bi-person"></i> <span sec:authentication="name">User</span>
+                                        <i class="bi bi-person"></i> <span sec:authentication="principal.fullName">User</span>
                                     </h6>
                                 </li>
                                 <li>
@@ -95,6 +101,9 @@
                                         <i class="bi bi-speedometer2"></i> Dashboard
                                     </a>
                                 </li>
+                                <li><a class="dropdown-item" href="/my-orders">
+                                        <i class="bi bi-clock-history"></i> My Orders
+                                    </a></li>
                                 <li><a class="dropdown-item" href="#">
                                         <i class="bi bi-person"></i> Profile
                                     </a></li>
@@ -118,20 +127,7 @@
             </div>
         </nav>
 
-        <!-- Search Bar -->
-        <div class="search-bar bg-light py-3">
-            <div class="container">
-                <form class="d-flex" th:action="@{/books/search}" method="get">
-                    <div class="input-group">
-                        <input class="form-control form-control-lg" type="search"
-                            placeholder="Search for books by title, author..." name="keyword">
-                        <button class="btn btn-primary btn-lg" type="submit">
-                            <i class="bi bi-search"></i> Search
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+        
     </header>
 
     <!-- Main Content -->
@@ -227,6 +223,398 @@
             };
         </script>
     </footer>
+
+    <!-- Chat Widget -->
+    <div th:fragment="chat-widget" id="chatWidget">
+        <!-- Chat Button -->
+        <div id="chatButton" class="chat-button">
+            <i class="bi bi-chat-dots-fill"></i>
+        </div>
+
+        <!-- Chat Window -->
+        <div id="chatWindow" class="chat-window">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="d-flex align-items-center">
+                    <div class="chat-logo">
+                        <i class="bi bi-book-fill"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0">BookStore</h6>
+                        <small>Chat với chúng tôi</small>
+                    </div>
+                </div>
+                <button id="chatClose" class="chat-close-btn">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <!-- Chat Body -->
+            <div id="chatBody" class="chat-body">
+                <div class="chat-welcome">
+                    <i class="bi bi-chat-heart-fill"></i>
+                    <p>Xin chào! Chúng tôi có thể giúp gì cho bạn?</p>
+                </div>
+                <!-- Messages will be loaded here -->
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input">
+                <input type="text" id="chatMessageInput" class="form-control" placeholder="Nhập nội dung..." />
+                <button id="chatSendBtn" class="chat-send-btn">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Widget Styles -->
+    <style>
+        /* Chat Button */
+        .chat-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4a27a9, #4a27a9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(74, 39, 169, 0.4);
+            z-index: 999;
+            transition: all 0.3s ease;
+        }
+
+        .chat-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(74, 39, 169, 0.5);
+        }
+
+        .chat-button i {
+            color: white;
+            font-size: 28px;
+        }
+
+        /* Chat Window */
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            height: 550px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+
+        .chat-window.active {
+            display: flex;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background: linear-gradient(135deg, #4a27a9, #4a27a9);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-logo {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        .chat-logo i {
+            font-size: 24px;
+        }
+
+        .chat-header h6 {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .chat-header small {
+            opacity: 0.9;
+            font-size: 13px;
+        }
+
+        .chat-close-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.2s;
+        }
+
+        .chat-close-btn:hover {
+            transform: rotate(90deg);
+            opacity: 0.8;
+        }
+
+        /* Chat Body */
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .chat-welcome {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+
+        .chat-welcome i {
+            font-size: 48px;
+            color: #4a27a9;
+            margin-bottom: 15px;
+        }
+
+        .chat-welcome p {
+            margin: 0;
+            font-size: 15px;
+        }
+
+        /* Chat Messages */
+        .chat-message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+
+        .chat-message.admin {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .chat-message.user .message-content {
+            background: #4a27a9;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-message.admin .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Chat Input */
+        .chat-input {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: 1px solid #e0e0e0;
+            border-radius: 24px;
+            padding: 10px 18px;
+            font-size: 14px;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: #4a27a9;
+            box-shadow: 0 0 0 0.2rem rgba(74, 39, 169, 0.15);
+        }
+
+        .chat-send-btn {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #4a27a9, #4a27a9);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .chat-send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(74, 39, 169, 0.3);
+        }
+
+        .chat-send-btn i {
+            font-size: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .chat-window {
+                width: calc(100% - 20px);
+                right: 10px;
+                bottom: 90px;
+                height: 500px;
+            }
+
+            .chat-button {
+                bottom: 20px;
+                right: 20px;
+                width: 55px;
+                height: 55px;
+            }
+
+            .chat-button i {
+                font-size: 24px;
+            }
+        }
+    </style>
+
+    <!-- Chat Widget Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatButton = document.getElementById('chatButton');
+            const chatWindow = document.getElementById('chatWindow');
+            const chatClose = document.getElementById('chatClose');
+            const chatSendBtn = document.getElementById('chatSendBtn');
+            const chatMessageInput = document.getElementById('chatMessageInput');
+            const chatBody = document.getElementById('chatBody');
+
+            // Toggle chat window
+            chatButton.addEventListener('click', function() {
+                chatWindow.classList.toggle('active');
+                if (chatWindow.classList.contains('active')) {
+                    chatMessageInput.focus();
+                }
+            });
+
+            // Close chat window
+            chatClose.addEventListener('click', function() {
+                chatWindow.classList.remove('active');
+            });
+
+            // Send message
+            function sendMessage() {
+                const message = chatMessageInput.value.trim();
+                if (message === '') return;
+
+                // Add user message to chat
+                addMessage(message, 'user');
+                chatMessageInput.value = '';
+
+                // TODO: Send message to server via API
+                // For now, just simulate admin response
+                setTimeout(() => {
+                    addMessage('Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi trong ít phút.', 'admin');
+                }, 1000);
+            }
+
+            // Add message to chat body
+            function addMessage(text, sender) {
+                // Remove welcome message if exists
+                const welcome = chatBody.querySelector('.chat-welcome');
+                if (welcome) {
+                    welcome.remove();
+                }
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message ${sender}`;
+                
+                const now = new Date();
+                const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                                 now.getMinutes().toString().padStart(2, '0');
+                
+                messageDiv.innerHTML = `
+                    <div class="message-content">
+                        ${text}
+                        <span class="message-time">${timeString}</span>
+                    </div>
+                `;
+                
+                chatBody.appendChild(messageDiv);
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }
+
+            // Send on button click
+            chatSendBtn.addEventListener('click', sendMessage);
+
+            // Send on Enter key
+            chatMessageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        });
+    </script>
 </body>
 
 </html>

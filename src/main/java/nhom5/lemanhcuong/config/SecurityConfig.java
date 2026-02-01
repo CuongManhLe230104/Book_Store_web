@@ -18,6 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import lombok.RequiredArgsConstructor;
 import nhom5.lemanhcuong.security.CustomAuthenticationSuccessHandler;
 import nhom5.lemanhcuong.security.JwtAuthenticationFilter;
+import nhom5.lemanhcuong.service.CustomOAuth2UserService;
 import nhom5.lemanhcuong.service.UserService;
 
 @Configuration
@@ -30,6 +31,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final PasswordEncoder passwordEncoder;
     private final CustomAuthenticationSuccessHandler successHandler;
+    private final CustomOAuth2UserService customOAuth2UserService;
     
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -50,7 +52,9 @@ public class SecurityConfig {
                     "/error",
                     "/books",
                     "/books/search",
-                    "/categories"
+                    "/categories",
+                    "/oauth2/**",
+                    "/login/oauth2/**"
                 ).permitAll()
                 // Admin endpoints
                 .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("ADMIN")
@@ -81,6 +85,14 @@ public class SecurityConfig {
                 .successHandler(successHandler)
                 .failureUrl("/login?error=true")
                 .permitAll()
+            )
+            .oauth2Login(oauth2 -> oauth2
+                .loginPage("/login")
+                .userInfoEndpoint(userInfo -> userInfo
+                    .userService(customOAuth2UserService)
+                )
+                .successHandler(successHandler)
+                .failureUrl("/login?error=true")
             )
             .logout(logout -> logout
                 .logoutUrl("/logout")

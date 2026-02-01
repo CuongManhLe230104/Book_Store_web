@@ -109,21 +109,25 @@
         .social-login {
             display: flex;
             gap: 10px;
+            flex-direction: column;
         }
         
         .social-btn {
-            flex: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
             border-radius: 10px;
             background: white;
             cursor: pointer;
             transition: all 0.2s;
+            font-weight: 500;
         }
         
         .social-btn:hover {
             background: #f8f9fa;
+            border-color: #667eea;
             transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
         }
         
         .alert {
@@ -155,7 +159,7 @@
             <!-- Error Alert -->
             <div th:if="${param.error}" class="alert alert-danger" role="alert">
                 <i class="bi bi-exclamation-circle me-2"></i>
-                Invalid username or password
+                Invalid email or password
             </div>
             
             <!-- Logout Success Alert -->
@@ -168,13 +172,13 @@
             <form th:action="@{/login}" method="post">
                 <div class="mb-3">
                     <label for="username" class="form-label">
-                        <i class="bi bi-person"></i> Username
+                        <i class="bi bi-envelope"></i> Email
                     </label>
-                    <input type="text" 
+                    <input type="email" 
                            class="form-control" 
                            id="username" 
                            name="username" 
-                           placeholder="Enter your username"
+                           placeholder="Enter your email"
                            required 
                            autofocus>
                 </div>
@@ -215,15 +219,10 @@
             </div>
             
             <div class="social-login mb-3">
-                <button class="social-btn">
-                    <i class="bi bi-google"></i>
-                </button>
-                <button class="social-btn">
-                    <i class="bi bi-facebook"></i>
-                </button>
-                <button class="social-btn">
-                    <i class="bi bi-github"></i>
-                </button>
+                <a href="/oauth2/authorization/google" class="social-btn text-decoration-none text-dark d-flex align-items-center justify-content-center">
+                    <i class="bi bi-google me-2"></i>
+                    <span>Login with Google</span>
+                </a>
             </div>
             
             <p class="text-center mt-4">

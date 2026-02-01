@@ -17,45 +17,97 @@
         <div class="row">
             <!-- Sidebar -->
             <div class="col-md-3">
-                <div class="sidebar bg-white p-4 rounded shadow-sm">
-                    <h5 class="mb-3"><i class="bi bi-funnel"></i> Filter Books</h5>
+                <div class="sidebar bg-white p-4 rounded shadow-sm sticky-top" style="top: 20px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="bi bi-funnel"></i> Filters</h5>
+                        <a href="/books" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-arrow-clockwise"></i> Reset
+                        </a>
+                    </div>
                     
+                    <!-- Search Box -->
                     <div class="mb-4">
-                        <h6 class="text-muted">Categories</h6>
+                        <form th:action="@{/books}" method="get">
+                            <div class="input-group">
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="keyword" 
+                                       th:value="${keyword}"
+                                       placeholder="Search books...">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Categories Filter -->
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-3">
+                            <i class="bi bi-bookmark-fill"></i> Categories
+                        </h6>
                         <div class="list-group">
-                            <a href="/books" class="list-group-item list-group-item-action">
+                            <a th:href="@{/books}" 
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${selectedCategory == null} ? 'active' : ''">
                                 <i class="bi bi-grid"></i> All Books
+                                <span class="badge bg-primary float-end" th:text="${books.size()}">0</span>
                             </a>
-                            <a href="#" class="list-group-item list-group-item-action">
-                                <i class="bi bi-star"></i> Featured
-                            </a>
-                            <a href="#" class="list-group-item list-group-item-action">
-                                <i class="bi bi-fire"></i> Best Sellers
-                            </a>
-                            <a href="#" class="list-group-item list-group-item-action">
-                                <i class="bi bi-clock-history"></i> New Arrivals
+                            <a th:each="category : ${categories}"
+                               th:href="@{/books(categoryId=${category.id})}"
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${selectedCategory == category.id} ? 'active' : ''">
+                                <i class="bi bi-tag-fill"></i> 
+                                <span th:text="${category.name}">Category</span>
+                                <span class="badge bg-secondary float-end" 
+                                      th:text="${category.books != null ? category.books.size() : 0}">0</span>
                             </a>
                         </div>
                     </div>
                     
+                    <!-- Price Range Filter -->
                     <div class="mb-4">
-                        <h6 class="text-muted">Price Range</h6>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="price1">
-                            <label class="form-check-label" for="price1">Dưới 200.000 VND</label>
+                        <h6 class="text-muted mb-3">
+                            <i class="bi bi-cash-stack"></i> Price Range
+                        </h6>
+                        <div class="list-group">
+                            <a th:href="@{/books(minPrice=0,maxPrice=200000)}" 
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${minPrice != null && minPrice == 0 && maxPrice == 200000} ? 'active' : ''">
+                                <i class="bi bi-currency-dollar"></i> Dưới 200.000 VND
+                            </a>
+                            <a th:href="@{/books(minPrice=200000,maxPrice=400000)}" 
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${minPrice != null && minPrice == 200000 && maxPrice == 400000} ? 'active' : ''">
+                                <i class="bi bi-currency-dollar"></i> 200.000 - 400.000 VND
+                            </a>
+                            <a th:href="@{/books(minPrice=400000,maxPrice=1000000)}" 
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${minPrice != null && minPrice == 400000 && maxPrice == 1000000} ? 'active' : ''">
+                                <i class="bi bi-currency-dollar"></i> 400.000 - 1.000.000 VND
+                            </a>
+                            <a th:href="@{/books(minPrice=1000000,maxPrice=99999999)}" 
+                               class="list-group-item list-group-item-action"
+                               th:classappend="${minPrice != null && minPrice == 1000000} ? 'active' : ''">
+                                <i class="bi bi-currency-dollar"></i> Trên 1.000.000 VND
+                            </a>
                         </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="price2">
-                            <label class="form-check-label" for="price2">200.000 - 400.000 VND</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="price3">
-                            <label class="form-check-label" for="price3">400.000 - 1.000.000 VND</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="price4">
-                            <label class="form-check-label" for="price4">Trên 1.000.000 VND</label>
-                        </div>
+                    </div>
+                    
+                    <!-- Active Filters Display -->
+                    <div class="alert alert-info" th:if="${selectedCategory != null || minPrice != null || keyword != null}">
+                        <small class="d-block mb-2"><strong>Active Filters:</strong></small>
+                        <span class="badge bg-info me-1" th:if="${selectedCategory != null}">
+                            Category: <span th:each="cat : ${categories}" 
+                                          th:if="${cat.id == selectedCategory}" 
+                                          th:text="${cat.name}"></span>
+                        </span>
+                        <span class="badge bg-info me-1" th:if="${minPrice != null}">
+                            Price: <span th:text="${minPrice}"></span> - <span th:text="${maxPrice}"></span>
+                        </span>
+                        <span class="badge bg-info me-1" th:if="${keyword != null}">
+                            Search: <span th:text="${keyword}"></span>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -63,15 +115,35 @@
             <!-- Main Content -->
             <div class="col-md-9">
                 <div class="books-header bg-white p-3 rounded shadow-sm mb-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h2><i class="bi bi-book"></i> Books Collection</h2>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div class="mb-2 mb-md-0">
+                            <h2 class="mb-1"><i class="bi bi-book"></i> Books Collection</h2>
+                            <p class="text-muted mb-0">
+                                <small>
+                                    Found <strong th:text="${books.size()}">0</strong> books
+                                    <span th:if="${keyword != null}"> 
+                                        matching "<span th:text="${keyword}"></span>"
+                                    </span>
+                                </small>
+                            </p>
+                        </div>
                         <div class="d-flex align-items-center">
-                            <span class="me-3 text-muted">Sort by:</span>
-                            <select class="form-select form-select-sm" style="width: auto;">
-                                <option>Newest</option>
-                                <option>Price: Low to High</option>
-                                <option>Price: High to Low</option>
-                                <option>Title: A-Z</option>
+                            <span class="me-2 text-muted"><small>Sort by:</small></span>
+                            <select class="form-select form-select-sm" 
+                                    id="sortSelect"
+                                    style="width: auto; min-width: 150px;">
+                                <option value="newest" th:selected="${selectedSort == 'newest'}">
+                                    Newest First
+                                </option>
+                                <option value="title" th:selected="${selectedSort == 'title'}">
+                                    Title: A-Z
+                                </option>
+                                <option value="price-asc" th:selected="${selectedSort == 'price-asc'}">
+                                    Price: Low to High
+                                </option>
+                                <option value="price-desc" th:selected="${selectedSort == 'price-desc'}">
+                                    Price: High to Low
+                                </option>
                             </select>
                         </div>
                     </div>
@@ -103,7 +175,7 @@
                                     <small><i class="bi bi-calendar"></i> <span th:text="${book.publicationYear}"></span></small>
                                 </p>
                                 <h4 class="text-primary mt-auto mb-3">
-                                    $<span th:text="${#numbers.formatDecimal(book.price, 0, 2)}"></span>
+                                    <span th:text="${#numbers.formatDecimal(book.price, 0, 0)}"></span> VND
                                 </h4>
                                 <button class="btn btn-primary w-100" 
                                         th:onclick="|addToCart(${book.id})|"
@@ -124,24 +196,118 @@
                     <i class="bi bi-inbox fs-1 text-muted"></i>
                     <h4 class="mt-3 text-muted">No books found</h4>
                     <p class="text-muted">Try adjusting your search or filters</p>
+                    <a href="/books" class="btn btn-primary mt-2">
+                        <i class="bi bi-arrow-clockwise"></i> View All Books
+                    </a>
                 </div>
-                
-                <!-- Pagination -->
-                <nav aria-label="Page navigation" class="mt-4" th:if="${totalPages > 1}">
-                    <ul class="pagination justify-content-center">
-                        <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" 
-                            th:classappend="${currentPage == i} ? 'active'">
-                            <a class="page-link" th:href="@{/books(pageNo=${i})}" th:text="${i + 1}"></a>
-                        </li>
-                    </ul>
-                </nav>
             </div>
         </div>
     </div>
 
     <th:block th:replace="~{layout::footer}"></th:block>
     
+    <style>
+        /* Sidebar Filters */
+        .sidebar {
+            position: sticky;
+            top: 80px;
+        }
+        
+        .list-group-item {
+            border: none;
+            border-radius: 8px !important;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .list-group-item:hover {
+            background-color: #f8f9fa !important;
+            transform: translateX(5px);
+        }
+        
+        .list-group-item.active {
+            background: linear-gradient(135deg, #0d6efd, #0b5ed7) !important;
+            border: none;
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+        }
+        
+        .list-group-item.active .badge {
+            background-color: rgba(255, 255, 255, 0.3) !important;
+        }
+        
+        /* Book Cards */
+        .book-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+        }
+        
+        .book-image-container {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .book-image-container img {
+            transition: transform 0.5s ease;
+        }
+        
+        .book-card:hover .book-image-container img {
+            transform: scale(1.1);
+        }
+        
+        /* Sort Select */
+        #sortSelect {
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        #sortSelect:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+        
+        /* Search Input */
+        .input-group input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 0.4em 0.6em;
+            border-radius: 6px;
+        }
+        
+        /* Active Filters Alert */
+        .alert-info {
+            background: linear-gradient(135deg, #e7f3ff, #cfe6ff);
+            border: 1px solid #b6daff;
+            border-radius: 10px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: relative;
+                top: 0;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+    
     <script>
+        // Handle sort dropdown change
+        document.getElementById('sortSelect')?.addEventListener('change', function() {
+            const sortBy = this.value;
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.set('sortBy', sortBy);
+            window.location.href = '/books?' + urlParams.toString();
+        });
+        
         // Add to cart function
         async function addToCart(bookId) {
             try {
@@ -152,10 +318,24 @@
                 const data = await response.json();
                 
                 if (data.success) {
-                    // Show success message
-                    alert('Book added to cart successfully!');
+                    // Show success message with better UX
+                    const Toast = {
+                        show: (message, type = 'success') => {
+                            const toast = document.createElement('div');
+                            toast.className = `alert alert-${type} position-fixed`;
+                            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 250px;';
+                            toast.innerHTML = `
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                ${message}
+                            `;
+                            document.body.appendChild(toast);
+                            setTimeout(() => toast.remove(), 3000);
+                        }
+                    };
                     
-                    // Update cart count in header if exists
+                    Toast.show('Book added to cart successfully!');
+                    
+                    // Update cart count in header
                     updateCartCount();
                 } else {
                     alert('Failed to add to cart: ' + data.message);
@@ -172,10 +352,12 @@
                 const response = await fetch('/api/cart/count');
                 if (response.ok) {
                     const count = await response.json();
-                    // Update cart badge if exists
                     const cartBadge = document.getElementById('cartCount');
                     if (cartBadge) {
                         cartBadge.textContent = count;
+                        if (count > 0) {
+                            cartBadge.style.display = 'inline-block';
+                        }
                     }
                 }
             } catch (error) {
